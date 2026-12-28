@@ -20,7 +20,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
         const active = path === href;
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}
-            className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${active ? "bg-white/15 text-white" : "text-brand-100 hover:bg-white/10"}`}>
+            className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${active ? "bg-white/15 text-white shadow-[inset_3px_0_0_var(--color-accent)]" : "text-brand-100 hover:bg-white/10"}`}>
             {Icon && <Icon size={18} aria-hidden />} {label}
           </Link>
         );

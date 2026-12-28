@@ -49,5 +49,5 @@ Cargar las tres variables de `.env.example`. `SUPABASE_SERVICE_ROLE_KEY` va solo
 7. Las recepcionistas no anulan, cancelan ni confirman reservas.
 
 ## Pendiente de recibir
-Logo y colores oficiales, número de WhatsApp, fotos con derechos de uso, correos de los 5 usuarios
+Logo original (PNG transparente o vectorial) y códigos de color, número de WhatsApp, fotos con derechos de uso, correos de los 5 usuarios
 y condiciones de contratación.

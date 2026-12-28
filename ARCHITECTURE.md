@@ -38,7 +38,8 @@ supabase/tests       pruebas de permisos
 Un módulo aparece en el menú recién cuando funciona.
 
 ## Identidad visual
-Provisional. Colores y tipografía se cambian en el bloque `@theme` de `src/app/globals.css`.
+Logo en `public/logo.png` y `src/app/icon.png`; verdes y naranja tomados de él (recorte de un flyer:
+reemplazar por el archivo original). Colores y tipografía se cambian en el bloque `@theme` de `src/app/globals.css`.
 Componentes propios con Tailwind; shadcn/ui se incorpora en Fase 2 con las tablas y modales.
 
 ## Fechas y dinero
