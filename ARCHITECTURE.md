@@ -34,7 +34,8 @@ supabase/tests       pruebas de permisos
 | Mi cuenta | ✓ | ✓ | 1 |
 | Paquetes, Salidas | ✓ | ✓ (consulta) | 2 |
 | Reservas | ✓ | ✓ (limitado) | 2 |
-| Calendario, Habitaciones, Documentación | ✓ | ✓ (consulta) | 3 |
+| Calendario | ✓ | ✓ (consulta) | 3 |
+| Habitaciones, Documentación | ✓ | ✓ (consulta) | 3 |
 | Reportes, Auditoría | ✓ | listados | 4 |
 
 Un módulo aparece en el menú recién cuando funciona.

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { DeleteForm } from "@/components/delete-form";
 import { Badge } from "@/components/fields";
+import { Itinerary } from "@/components/itinerary";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { TripFields, type Trip } from "@/components/trip-fields";
 import { requireProfile } from "@/lib/auth";
@@ -23,15 +24,17 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
   const supabase = await createClient();
-  const [trip, seats, packages, bookings] = await Promise.all([
+  const [trip, seats, packages, bookings, itinerary] = await Promise.all([
     supabase.from("trips").select("*").eq("id", id.data).maybeSingle<Trip>(),
     supabase.from("trip_occupancy").select("occupied, available").eq("trip_id", id.data).maybeSingle(),
     supabase.from("packages").select("id, name").order("name"),
     supabase.from("reservations")
       .select("id, status, holder:passengers!reservations_organization_id_holder_passenger_id_fkey(first_name, last_name), reservation_passengers(passenger_id)")
       .eq("trip_id", id.data).order("reserved_at").returns<Booking[]>(),
+    supabase.from("trip_itinerary").select("id, activity_date, activity_time, title, location, description, notes")
+      .eq("trip_id", id.data).order("activity_date").order("activity_time", { nullsFirst: true }),
   ]);
-  if (trip.error || seats.error || packages.error || bookings.error) throw new Error("No se pudo leer la salida.");
+  if (trip.error || seats.error || packages.error || bookings.error || itinerary.error) throw new Error("No se pudo leer la salida.");
   const t = trip.data;
   if (!t) notFound();
 
@@ -70,6 +73,8 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
           </ul>
         )}
       </section>
+
+      <Itinerary trip={t} items={itinerary.data} isAdmin={isAdmin} />
 
       <ActionForm action={saveTrip} className="card grid gap-4 sm:grid-cols-2">
         <input type="hidden" name="id" value={t.id} />

@@ -11,6 +11,7 @@ export const navigation: NavItem[] = [
   { href: "/panel/paquetes", label: "Paquetes" },
   { href: "/panel/salidas", label: "Salidas" },
   { href: "/panel/reservas", label: "Reservas" },
+  { href: "/panel/calendario", label: "Calendario" },
   { href: "/panel/usuarios", label: "Usuarios", adminOnly: true },
   { href: "/panel/cuenta", label: "Mi cuenta" },
 ];

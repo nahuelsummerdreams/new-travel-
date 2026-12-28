@@ -1,10 +1,12 @@
 type Base = { name: string; label: string; wide?: boolean };
 
-export function Field({ name, label, wide, value, ...props }: Base & { value?: string | number | null } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value">) {
+// La etiqueta envuelve al campo: funciona aunque el mismo formulario se repita en la página.
+
+export function Field({ name, label, wide, value, unique, ...props }: Base & { value?: string | number | null; unique?: boolean } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value">) {
   return (
     <div className={wide ? "col-span-full" : ""}>
-      <label className="label" htmlFor={name}>{label}{props.required ? " *" : ""}</label>
-      <input className="input" id={name} name={name} key={String(value ?? "")} defaultValue={value ?? ""} {...props} />
+      <label className="block"><span className="label">{label}{props.required ? " *" : ""}</span>
+        <input className="input" name={name} key={String(value ?? "")} defaultValue={value ?? ""} id={unique ? undefined : name} {...props} /></label>
     </div>
   );
 }
@@ -12,8 +14,8 @@ export function Field({ name, label, wide, value, ...props }: Base & { value?: s
 export function Area({ name, label, value, rows = 3 }: Base & { value?: string | null; rows?: number }) {
   return (
     <div className="col-span-full">
-      <label className="label" htmlFor={name}>{label}</label>
-      <textarea className="input" id={name} name={name} rows={rows} key={value ?? ""} defaultValue={value ?? ""} />
+      <label className="block"><span className="label">{label}</span>
+        <textarea className="input" name={name} rows={rows} key={value ?? ""} defaultValue={value ?? ""} /></label>
     </div>
   );
 }
