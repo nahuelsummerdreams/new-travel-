@@ -80,6 +80,18 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select t.ok(dashboard_stats()->>'money' is null,'recepción no recibe totales financieros');
 select t.denied($q$select add_team_member('00000000-0000-0000-0000-00000000000d','X','admin')$q$,'recepción no crea usuarios');
 
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.denied($q$insert into passenger_list_versions (organization_id,trip_id,version,snapshot) values (private.current_org(),'30000000-0000-0000-0000-000000000001',1,'[]')$q$,'recepción no crea versiones definitivas');
+select t.denied($q$select report_summary('2000-01-01','2100-01-01')$q$,'recepción no ve reportes');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into passenger_list_versions (organization_id,trip_id,version,snapshot) values (private.current_org(),'30000000-0000-0000-0000-000000000001',99,'[]');
+insert into passenger_list_versions (organization_id,trip_id,version,snapshot) values (private.current_org(),'30000000-0000-0000-0000-000000000001',99,'[]');
+select t.ok((select array_agg(version order by version) from passenger_list_versions)=array[1,2],'la base numera las versiones');
+select t.denied($q$update passenger_list_versions set snapshot='[1]'$q$,'una versión definitiva no se modifica');
+select t.denied($q$delete from passenger_list_versions$q$,'una versión definitiva no se borra');
+select t.ok((report_summary('2000-01-01','2100-01-01')->'money'->0->>'collected')::numeric=500000,'reporte: cobrado excluye anulados');
+select t.ok((report_summary('2000-01-01','2100-01-01')->'by_destination'->0->>'value')::int=2,'reporte: pasajeros por destino');
+
 -- Otra agencia
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 select t.ok((select count(*) from passengers)+(select count(*) from trips)+(select count(*) from payments)=0,'aislamiento entre agencias');

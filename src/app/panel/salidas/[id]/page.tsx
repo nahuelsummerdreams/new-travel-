@@ -75,6 +75,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
       </section>
 
       <div className="flex flex-wrap gap-2">
+        <Link className="btn" href={`/panel/salidas/${t.id}/listado`}>Listado de pasajeros</Link>
         <Link className="btn-ghost" href={`/panel/salidas/${t.id}/habitaciones`}>Habitaciones</Link>
         <Link className="btn-ghost" href={`/panel/documentacion?salida=${t.id}`}>Documentación</Link>
       </div>

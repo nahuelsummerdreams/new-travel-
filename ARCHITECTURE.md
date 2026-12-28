@@ -36,7 +36,8 @@ supabase/tests       pruebas de permisos
 | Reservas | ✓ | ✓ (limitado) | 2 |
 | Calendario | ✓ | ✓ (consulta) | 3 |
 | Habitaciones, Documentación | ✓ | ✓ (consulta) | 3 |
-| Reportes, Auditoría | ✓ | listados | 4 |
+| Listados (dentro de cada salida) | ✓ | ✓ (sin financiero) | 4 |
+| Reportes, Auditoría | ✓ | | 4 |
 
 Un módulo aparece en el menú recién cuando funciona.
 

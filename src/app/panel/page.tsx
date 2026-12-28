@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tripStatus, type TripStatus } from "@/lib/catalog";
+import { actionLabel, tableLabel } from "@/lib/audit";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatDateTime, formatMoney, todayInArgentina, type Currency } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -14,12 +15,6 @@ type Stats = {
 type Trip = { id: string; name: string; departure_date: string; capacity: number; status: string };
 type Activity = { id: string; action: "insert" | "update" | "delete"; table_name: string; user_id: string | null; created_at: string };
 
-const actionLabel = { insert: "Alta", update: "Cambio", delete: "Baja" };
-const tableLabel: Record<string, string> = {
-  profiles: "usuario", passengers: "pasajero", packages: "paquete", trips: "salida", trip_itinerary: "cronograma",
-  reservations: "reserva", reservation_passengers: "pasajero en reserva", payments: "pago", rooms: "habitación",
-  room_assignments: "asignación de habitación", passenger_documents: "documento",
-};
 export default async function Dashboard() {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
@@ -107,7 +102,7 @@ export default async function Dashboard() {
               <ul className="mt-3 divide-y divide-slate-100">
                 {(activity.data as Activity[]).map((a) => (
                   <li key={a.id} className="flex justify-between gap-3 py-3 text-sm">
-                    <span>{actionLabel[a.action]} de {tableLabel[a.table_name] ?? a.table_name}
+                    <span>{actionLabel[a.action]} de {tableLabel[a.table_name]?.toLowerCase() ?? a.table_name}
                       <span className="block text-slate-500">{(a.user_id && names.get(a.user_id)) || "Sistema"}</span></span>
                     <time className="shrink-0 text-slate-500" dateTime={a.created_at}>{formatDateTime(a.created_at)}</time>
                   </li>
