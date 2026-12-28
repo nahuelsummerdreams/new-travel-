@@ -56,6 +56,8 @@ export const panelTopics: Topic[] = [
   { id: "salida", adminOnly: true, question: "¿Cómo creo una salida?", keywords: ["crear salida", "nueva salida", "cupos", "precio", "cronograma"],
     answer: ["Salidas → Nueva salida, elegí el paquete y completá fechas, cupos y precio.", "Dentro de la salida podés cargar el cronograma."],
     links: [{ href: "/panel/salidas/nueva", label: "Nueva salida" }] },
+  { id: "cambiar-pasajeros", adminOnly: true, question: "¿Cómo cambio los pasajeros de una reserva?", keywords: ["cambiar pasajeros", "agregar pasajero", "quitar pasajero", "sumar a la reserva", "se baja"],
+    answer: ["Abrí la reserva y tocá Cambiar pasajeros.", "Agregá o quitá personas y guardá: los pagos se conservan y el precio se ajusta."], links: [{ href: "/panel/reservas", label: "Ir a Reservas" }] },
   { id: "reportes", adminOnly: true, question: "¿Dónde veo cómo venimos?", keywords: ["reporte", "reportes", "ventas", "crecimiento", "estadistica", "ganancia", "auditoria", "quien cambio"],
     answer: ["En Inicio tenés los gráficos de crecimiento.", "En Reportes filtrás por fecha, destino y estado.", "En Auditoría ves quién cambió qué."],
     links: [{ href: "/panel/reportes", label: "Reportes" }, { href: "/panel/auditoria", label: "Auditoría" }] },

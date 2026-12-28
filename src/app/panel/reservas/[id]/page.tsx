@@ -4,16 +4,17 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Badge, Field, Select } from "@/components/fields";
 import { ActionForm, SubmitButton } from "@/components/form";
+import { PassengerPicker } from "@/components/passenger-picker";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatMoney, todayInArgentina, type Currency } from "@/lib/format";
 import { paymentKind, paymentMethod, receiptCode, reservationStatus, type ReservationStatus } from "@/lib/reservations";
 import { createClient } from "@/lib/supabase/server";
-import { registerPayment, updateReservation, voidPayment } from "../actions";
+import { registerPayment, setPassengers, updateReservation, voidPayment } from "../actions";
 
 export const metadata: Metadata = { title: "Reserva" };
 
 type Reservation = {
-  id: string; status: ReservationStatus; total_price: number; currency: Currency; notes: string | null; holder_passenger_id: string;
+  id: string; number: number; status: ReservationStatus; total_price: number; currency: Currency; notes: string | null; holder_passenger_id: string;
   trips: { id: string; name: string; departure_date: string };
   reservation_passengers: { passengers: { id: string; first_name: string; last_name: string; dni: string } }[];
 };
@@ -28,7 +29,7 @@ export default async function ReservationPage({ params, searchParams }: {
   const supabase = await createClient();
   const [reservation, balance, payments, team] = await Promise.all([
     supabase.from("reservations")
-      .select("id, status, total_price, currency, notes, holder_passenger_id, trips(id, name, departure_date), reservation_passengers(passengers(id, first_name, last_name, dni))")
+      .select("id, number, status, total_price, currency, notes, holder_passenger_id, trips(id, name, departure_date), reservation_passengers(passengers(id, first_name, last_name, dni))")
       .eq("id", id.data).maybeSingle<Reservation>(),
     supabase.from("reservation_balances").select("paid, balance").eq("reservation_id", id.data).maybeSingle(),
     supabase.from("payments").select("id, amount, kind, method, paid_on, receipt_number, voided_at, void_reason, created_by")
@@ -48,7 +49,7 @@ export default async function ReservationPage({ params, searchParams }: {
       <Link className="text-sm text-brand-600 hover:underline" href="/panel/reservas">← Reservas</Link>
       <header>
         <h1 className="text-2xl font-semibold"><Link className="hover:underline" href={`/panel/salidas/${r.trips.id}`}>{r.trips.name}</Link></h1>
-        <p className="text-sm text-slate-500">Sale el {formatDate(r.trips.departure_date)}</p>
+        <p className="text-sm text-slate-500">Reserva N.º {r.number} · Sale el {formatDate(r.trips.departure_date)}</p>
         <p className="mt-2"><Badge tone={cancelled ? "red" : r.status === "confirmed" ? "green" : "slate"}>{reservationStatus[r.status]}</Badge></p>
       </header>
       {created && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">Reserva creada. Registrá la seña más abajo.</p>}
@@ -75,6 +76,19 @@ export default async function ReservationPage({ params, searchParams }: {
         </ul>
         {r.notes && <p className="mt-3 text-sm text-slate-600">{r.notes}</p>}
       </section>
+
+      {isAdmin && !cancelled && (
+        <details className="card">
+          <summary className="cursor-pointer font-semibold text-brand-600">Cambiar pasajeros</summary>
+          <ActionForm action={setPassengers} className="mt-4 grid gap-4">
+            <input type="hidden" name="id" value={r.id} />
+            <PassengerPicker key={r.reservation_passengers.map((x) => x.passengers.id).join()} initial={r.reservation_passengers.map((x) => x.passengers)} initialHolder={r.holder_passenger_id} />
+            <Field unique name="total_price" label="Nuevo precio total (vacío: se ajusta solo por la diferencia de pasajeros)" inputMode="decimal" />
+            <p className="text-sm text-slate-500">Los pagos se conservan. Quien salga de la reserva libera su habitación.</p>
+            <div><SubmitButton>Guardar pasajeros</SubmitButton></div>
+          </ActionForm>
+        </details>
+      )}
 
       <section className="card">
         <h2 className="font-semibold">Pagos</h2>

@@ -5,5 +5,5 @@ begin;
 truncate table public.passenger_documents, public.room_assignments, public.rooms, public.payments,
   public.reservation_passengers, public.reservations, public.passenger_list_versions, public.trip_itinerary,
   public.trips, public.passengers, public.users_activity cascade;
-update public.organizations set receipt_counter = 0;
+update public.organizations set receipt_counter = 0, reservation_counter = 0;
 commit;

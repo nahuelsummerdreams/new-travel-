@@ -98,3 +98,21 @@ export async function updateReservation(_: FormState, data: FormData): Promise<F
   revalidatePath("/panel", "layout");
   return { ok: "Reserva actualizada." };
 }
+
+export async function setPassengers(_: FormState, data: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = z.object({
+    id: z.uuid(), passengers: z.array(z.uuid()).min(1, "Dejá al menos un pasajero."), holder: z.uuid("Indicá quién es el titular."),
+  }).safeParse({ id: data.get("id"), passengers: data.getAll("passenger"), holder: data.get("holder") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const raw = String(data.get("total_price") ?? "").trim();
+  const total = amountOrNull(raw);
+  if (raw && total === null) return { error: "Precio inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_reservation_passengers", {
+    p_reservation_id: parsed.data.id, p_passenger_ids: parsed.data.passengers, p_holder_id: parsed.data.holder, p_total_price: total,
+  });
+  if (error) return { error: dbMessage(error, "No se pudieron cambiar los pasajeros.") };
+  revalidatePath("/panel", "layout");
+  return { ok: "Pasajeros actualizados." };
+}

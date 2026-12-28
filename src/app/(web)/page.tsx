@@ -17,7 +17,7 @@ export default async function Home() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-tr from-black/80 via-black/35 to-transparent" />
         <div className="mx-auto flex min-h-[78vh] w-full max-w-6xl flex-col justify-end px-5 py-10 text-white">
           <p className="text-sm font-semibold tracking-[0.3em] uppercase">Nuevas experiencias</p>
-          <h1 className="mt-3 max-w-3xl text-5xl leading-[1.05] font-bold tracking-tight sm:text-7xl">{site.content.hero_title || "Tu próximo viaje ya tiene fecha."}</h1>
+          <h1 className="mt-3 max-w-3xl text-5xl leading-[1.05] font-bold tracking-tight sm:text-7xl">{site.content.hero_title || (trips.length ? "Tu próximo viaje ya tiene fecha." : "Tu próximo viaje empieza acá.")}</h1>
           <p className="mt-4 mb-8 max-w-xl text-lg text-white/85">{site.content.hero_subtitle || "Elegí el destino, mirá las salidas y viajá en grupo."}</p>
           <TripSearch {...searchOptions(packages, trips)} />
         </div>

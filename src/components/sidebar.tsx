@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Bus, CalendarDays, History, Contact, FileCheck, Globe, LayoutDashboard, Package, Ticket, UserCircle, Users, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { BarChart3, Menu, X, Bus, CalendarDays, History, Contact, FileCheck, Globe, LayoutDashboard, Package, Ticket, UserCircle, Users, type LucideIcon } from "lucide-react";
 import type { NavItem } from "@/lib/roles";
 
 const icons: Record<string, LucideIcon> = {
@@ -22,8 +23,16 @@ const icons: Record<string, LucideIcon> = {
 
 export function Sidebar({ items }: { items: NavItem[] }) {
   const path = usePathname();
+  // El menú móvil se cierra solo al cambiar de pantalla: se guarda en qué ruta se abrió.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === path;
   return (
-    <nav aria-label="Principal" className="flex gap-1 overflow-x-auto lg:flex-col">
+    <>
+    <button type="button" className="flex items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm font-medium lg:hidden"
+      aria-expanded={open} aria-controls="menu-principal" onClick={() => setOpenOn(open ? null : path)}>
+      {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />} Menú
+    </button>
+    <nav id="menu-principal" aria-label="Principal" className={`${open ? "grid grid-cols-2" : "hidden"} gap-1 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto`}>
       {items.map(({ href, label }) => {
         const Icon = icons[href];
         const active = href === "/panel" ? path === href : path.startsWith(href);
@@ -35,5 +44,6 @@ export function Sidebar({ items }: { items: NavItem[] }) {
         );
       })}
     </nav>
+    </>
   );
 }

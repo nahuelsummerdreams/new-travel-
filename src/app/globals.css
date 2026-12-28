@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
-/* Identidad New Travel: verdes y naranja tomados del logo (confirmar con el archivo original). */
+/* Identidad New Travel. El naranja del logo se usa solo como acento. */
 @theme {
-  --color-brand-50: #f0f8ee;
-  --color-brand-100: #d7ecd2;
-  --color-brand-500: #1a7d12;
-  --color-brand-600: #0d6308;
-  --color-brand-900: #08300a;
+  --color-brand-50: #eef6f1;
+  --color-brand-100: #d6ebde;
+  --color-brand-500: #23864b;
+  --color-brand-600: #1d7340;
+  --color-brand-900: #123d2b;
   --color-accent: #f4700a;
-  --color-canvas: #f7f7f4;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-canvas: #f7f8f6;
+  --color-slate-500: #69736c;
+  --color-slate-800: #17231c;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 body { @apply bg-canvas text-slate-800 antialiased; }

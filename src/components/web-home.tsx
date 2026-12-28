@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Scene } from "@/components/scene";
 import { WhatsAppButton } from "@/components/web";
 
 export function TripSearch({ destinations, months, destino = "", mes = "" }: {
@@ -85,26 +84,30 @@ export function Faq() {
   );
 }
 
-/** Se ven solo mientras no haya paquetes publicados. Sin precios ni fechas: no son ofertas. */
+/** Se ve solo mientras no haya paquetes publicados. Sin precios ni fechas: es una invitación a consultar. */
 export function Examples({ number }: { number: string | null }) {
-  const examples = [["Florianópolis", "Playas y grupo"], ["Bariloche", "Nieve y montaña"], ["Carlos Paz", "Sierras cerca de casa"], ["San Bernardo", "La costa de siempre"], ["Camboriú", "Verano en Brasil"]];
+  const more = ["Camboriú", "Bariloche", "Carlos Paz", "San Bernardo"];
   return (
-    <div>
-      <p className="mb-5 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-semibold text-orange-900">Destinos de ejemplo: todavía no hay paquetes publicados</p>
-      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        {examples.map(([name, hook]) => (
-          <li key={name} className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-3xl p-4 text-white">
-            {name === "Florianópolis"
-              ? <Image src="/hero.jpg" alt="" fill sizes="(min-width: 1024px) 20vw, 50vw" className="-z-20 object-cover" />
-              : <Scene destination={name} className="absolute inset-0 -z-20 h-full w-full" />}
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-            <span className="mb-auto w-fit rounded-full bg-black/45 px-2 py-0.5 text-xs font-semibold uppercase">Ejemplo</span>
-            <p className="text-xl font-bold">{name}</p><p className="text-sm text-white/80">{hook}</p>
-            <WhatsAppButton number={number} label="Consultar" message={`Hola New Travel, quiero saber si tienen viajes a ${name}.`} className="mt-3 !py-1.5" />
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 text-sm text-slate-500">¿Buscás otro lugar? <Link className="font-semibold text-brand-600 underline" href="/contacto">Escribinos</Link>.</p>
+    <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+      <article className="relative isolate flex min-h-96 flex-col justify-end overflow-hidden rounded-3xl p-6 text-white">
+        <Image src="/hero.jpg" alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-20 object-cover object-[center_60%]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+        <h3 className="text-4xl font-bold">Florianópolis</h3>
+        <p className="mt-1 text-white/85">Mar turquesa y días para no mirar el reloj.</p>
+        <WhatsAppButton number={number} label="Consultar próximas fechas" message="Hola New Travel, quiero saber las próximas fechas a Florianópolis." className="mt-4 w-fit" />
+      </article>
+      <div className="flex flex-col justify-center rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+        <h3 className="text-2xl font-bold">¿Pensabas en otro lugar?</h3>
+        <p className="mt-2 text-slate-600">Tocá un destino y preguntanos por las próximas fechas.</p>
+        <ul className="mt-4 divide-y divide-slate-100">
+          {more.map((name) => (
+            <li key={name} className="flex items-center justify-between gap-3 py-3 font-semibold">{name}
+              <WhatsAppButton number={number} label="Consultar" message={`Hola New Travel, quiero saber si tienen viajes a ${name}.`} className="!py-1.5" />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm text-slate-500">¿No está en la lista? <Link className="font-semibold text-brand-600 underline" href="/contacto">Escribinos</Link>.</p>
+      </div>
     </div>
   );
 }

@@ -97,6 +97,23 @@ select t.denied($q$select growth_series()$q$,'recepción no ve crecimiento');
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select t.ok(jsonb_array_length(growth_series())=24 and (growth_series()->23->>'collected_ars')::numeric=500000,'crecimiento: 24 meses, cobrado sin anulados');
 
+-- Cambio de pasajeros
+reset role;
+update trips set capacity = 3 where id = '30000000-0000-0000-0000-000000000001';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.denied(format('select set_reservation_passengers(%L, array[''40000000-0000-0000-0000-000000000001'']::uuid[], ''40000000-0000-0000-0000-000000000001'')', :'rid'),'recepción no cambia pasajeros');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.ok((select number from reservations where id=:'rid')=1,'la reserva tiene número correlativo');
+select set_reservation_passengers(:'rid', array['40000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000003']::uuid[], '40000000-0000-0000-0000-000000000001');
+select t.ok((select total_price from reservations where id=:'rid')=3600000,'agregar pasajero suma su precio');
+select t.ok((select balance from reservation_balances where reservation_id=:'rid')=3100000,'los pagos se conservan');
+select t.denied(format('select set_reservation_passengers(%L, array[''40000000-0000-0000-0000-000000000002'']::uuid[], ''40000000-0000-0000-0000-000000000002'', 100)', :'rid'),'no baja el precio por debajo de lo cobrado');
+select set_reservation_passengers(:'rid', array['40000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000003']::uuid[], '40000000-0000-0000-0000-000000000002');
+select t.ok((select count(*) from room_assignments where passenger_id='40000000-0000-0000-0000-000000000001')=0,'quien sale de la reserva libera su habitación');
+reset role;
+update trips set capacity = 2 where id = '30000000-0000-0000-0000-000000000001';
+set role authenticated;
+
 -- Otra agencia
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 select t.ok((select count(*) from passengers)+(select count(*) from trips)+(select count(*) from payments)=0,'aislamiento entre agencias');
