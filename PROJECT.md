@@ -10,7 +10,7 @@ más una web pública que muestra lo publicado y deriva consultas a WhatsApp.
 2 socios (acceso total), 3 recepcionistas (operación diaria) y visitantes de la web pública.
 
 ## Estado
-Fases 1 y 2 construidas y probadas en local; ingreso confirmado en la nube. Ver [ROADMAP.md](ROADMAP.md).
+Fases 1 a 3 construidas y probadas en local; ingreso confirmado en la nube. Ver [ROADMAP.md](ROADMAP.md).
 
 ## Puesta en marcha
 ```bash
@@ -47,6 +47,7 @@ Cargar las tres variables de `.env.example`. `SUPABASE_SERVICE_ROLE_KEY` va solo
 5. Cada salida tiene una moneda (ARS o USD). No hay conversión ni pago en una moneda distinta.
 6. No existen reembolsos todavía: al cancelar, lo cobrado queda registrado pero fuera de los totales.
 7. Las recepcionistas no anulan, cancelan ni confirman reservas.
+8. Solo los socios cargan documentación y arman habitaciones; recepción consulta.
 
 ## Pendiente de recibir
 Logo original (PNG transparente o vectorial) y códigos de color, número de WhatsApp, fotos con derechos de uso, correos de los 5 usuarios

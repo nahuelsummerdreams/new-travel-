@@ -7,7 +7,7 @@ Una fase se cierra cuando sus funciones principales están probadas.
       resto de los usuarios y publicación en producción.
 - [ ] **2. Operaciones** — ~~pasajeros, paquetes, salidas, reservas, pagos y comprobante~~ (listos; fotos en Fase 5).
       *Falta:* agregar o quitar pasajeros de una reserva ya creada y registrar devoluciones.
-- [ ] **3. Planificación** — ~~calendario (mes, semana, día, año), cronogramas~~ (listos), habitaciones, documentación.
+- [x] **3. Planificación** — calendario (mes, semana, día, año), cronogramas, habitaciones, documentación. Probada en local.
 - [ ] **4. Reportes** — listados, versión definitiva de salida, Excel, PDF, impresión, gráficos, auditoría.
 - [ ] **5. Web pública** — inicio, destinos, paquetes, próximas salidas, ofertas, nosotros, contacto, WhatsApp.
 - [ ] **6. Testing integral** — seguridad, permisos, flujos completos, responsive.

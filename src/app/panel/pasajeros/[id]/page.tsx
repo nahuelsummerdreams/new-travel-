@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { Documents, type Document } from "@/components/documents";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { PassengerFields, type Passenger } from "@/components/passenger-fields";
 import { requireProfile } from "@/lib/auth";
@@ -26,14 +27,16 @@ export default async function PassengerPage({ params, searchParams }: {
   if (!id.success) notFound();
 
   const supabase = await createClient();
-  const [passenger, bookings, activity] = await Promise.all([
+  const [passenger, bookings, activity, documents] = await Promise.all([
     supabase.from("passengers").select("*").eq("id", id.data).maybeSingle<Passenger>(),
     supabase.from("reservation_passengers")
       .select("reservation_id, reservations(status, trips(name, departure_date))").eq("passenger_id", id.data),
     isAdmin ? supabase.from("users_activity").select("id, action, created_at, user_id")
       .eq("table_name", "passengers").eq("record_id", id.data).order("created_at", { ascending: false }).limit(10) : null,
+    supabase.from("passenger_documents").select("id, doc_type, status, expires_on, notes, storage_path, created_at")
+      .eq("passenger_id", id.data).order("created_at", { ascending: false }).returns<Document[]>(),
   ]);
-  if (passenger.error || bookings.error || activity?.error) throw new Error("No se pudo leer la ficha.");
+  if (passenger.error || bookings.error || activity?.error || documents.error) throw new Error("No se pudo leer la ficha.");
   const p = passenger.data;
   if (!p) notFound();
 
@@ -78,6 +81,8 @@ export default async function PassengerPage({ params, searchParams }: {
           </ul>
         )}
       </section>
+
+      <Documents passengerId={p.id} items={documents.data} isAdmin={isAdmin} />
 
       <ActionForm action={updatePassenger} className="card grid gap-6">
         <input type="hidden" name="id" value={p.id} />

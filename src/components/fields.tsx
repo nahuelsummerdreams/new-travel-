@@ -20,13 +20,13 @@ export function Area({ name, label, value, rows = 3 }: Base & { value?: string |
   );
 }
 
-export function Select({ name, label, value, options }: Base & { value: string; options: Record<string, string> }) {
+export function Select({ name, label, value, options, unique }: Base & { value: string; options: Record<string, string>; unique?: boolean }) {
   return (
     <div>
-      <label className="label" htmlFor={name}>{label}</label>
-      <select className="input" id={name} name={name} key={value} defaultValue={value}>
-        {Object.entries(options).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
+      <label className="block"><span className="label">{label}</span>
+        <select className="input" id={unique ? undefined : name} name={name} key={value} defaultValue={value}>
+          {Object.entries(options).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select></label>
     </div>
   );
 }

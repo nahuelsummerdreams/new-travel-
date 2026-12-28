@@ -74,6 +74,11 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         )}
       </section>
 
+      <div className="flex flex-wrap gap-2">
+        <Link className="btn-ghost" href={`/panel/salidas/${t.id}/habitaciones`}>Habitaciones</Link>
+        <Link className="btn-ghost" href={`/panel/documentacion?salida=${t.id}`}>Documentación</Link>
+      </div>
+
       <Itinerary trip={t} items={itinerary.data} isAdmin={isAdmin} />
 
       <ActionForm action={saveTrip} className="card grid gap-4 sm:grid-cols-2">

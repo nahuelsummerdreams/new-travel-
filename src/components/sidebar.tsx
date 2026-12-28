@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bus, CalendarDays, Contact, LayoutDashboard, Package, Ticket, UserCircle, Users, type LucideIcon } from "lucide-react";
+import { Bus, CalendarDays, Contact, FileCheck, LayoutDashboard, Package, Ticket, UserCircle, Users, type LucideIcon } from "lucide-react";
 import type { NavItem } from "@/lib/roles";
 
 const icons: Record<string, LucideIcon> = {
@@ -12,6 +12,7 @@ const icons: Record<string, LucideIcon> = {
   "/panel/salidas": Bus,
   "/panel/reservas": Ticket,
   "/panel/calendario": CalendarDays,
+  "/panel/documentacion": FileCheck,
   "/panel/usuarios": Users,
   "/panel/cuenta": UserCircle,
 };
