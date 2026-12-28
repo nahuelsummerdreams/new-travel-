@@ -1,4 +1,5 @@
 import { signOut } from "@/app/login/actions";
+import { Assistant } from "@/components/assistant";
 import { DeveloperCredit } from "@/components/developer-credit";
 import { Brand } from "@/components/brand";
 import { Sidebar } from "@/components/sidebar";
@@ -28,6 +29,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         </form>
         {children}
       </main>
+      <Assistant area="panel" isAdmin={profile.role === "admin"} />
     </div>
   );
 }

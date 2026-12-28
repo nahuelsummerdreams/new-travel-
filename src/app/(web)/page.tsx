@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PackageGrid, Section, TripList, WhatsAppButton } from "@/components/web";
-import { Examples, Faq, Steps, TripSearch, Worries } from "@/components/web-home";
+import { Examples, Faq, Services, Steps, TripSearch, Worries } from "@/components/web-home";
 import { getPackages, getSite, getTrips } from "@/lib/public-data";
 import { searchOptions } from "@/lib/search-options";
 
@@ -31,6 +31,7 @@ export default async function Home() {
         <TripList trips={trips.slice(0, 5)} packages={packages} number={site.whatsapp} />
         {trips.length > 5 && <p className="mt-4"><Link className="font-semibold text-brand-600 underline" href="/salidas">Ver todas las salidas</Link></p>}
       </Section>
+      <Section title="Qué hacemos por vos"><Services /></Section>
       <Worries />
       <Section title="Reservar es simple"><Steps /></Section>
       <Section title="Preguntas frecuentes"><Faq /></Section>

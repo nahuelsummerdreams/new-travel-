@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Scene } from "@/components/scene";
 import { WhatsAppButton } from "@/components/web";
@@ -93,7 +94,9 @@ export function Examples({ number }: { number: string | null }) {
       <ul className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {examples.map(([name, hook]) => (
           <li key={name} className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-3xl p-4 text-white">
-            <Scene destination={name} className="absolute inset-0 -z-20 h-full w-full" />
+            {name === "Florianópolis"
+              ? <Image src="/hero.jpg" alt="" fill sizes="(min-width: 1024px) 20vw, 50vw" className="-z-20 object-cover" />
+              : <Scene destination={name} className="absolute inset-0 -z-20 h-full w-full" />}
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
             <span className="mb-auto w-fit rounded-full bg-black/45 px-2 py-0.5 text-xs font-semibold uppercase">Ejemplo</span>
             <p className="text-xl font-bold">{name}</p><p className="text-sm text-white/80">{hook}</p>
@@ -103,5 +106,23 @@ export function Examples({ number }: { number: string | null }) {
       </ul>
       <p className="mt-4 text-sm text-slate-500">¿Buscás otro lugar? <Link className="font-semibold text-brand-600 underline" href="/contacto">Escribinos</Link>.</p>
     </div>
+  );
+}
+
+const services = [
+  ["Viajes grupales", "Salidas con fecha, cupo y coordinación para viajar acompañado."],
+  ["Paquetes turísticos", "Transporte, alojamiento y servicios detallados antes de señar."],
+  ["Seguimiento de tu reserva", "Tus pagos y tu saldo, con comprobante en cada paso."],
+];
+
+export function Services() {
+  return (
+    <ul className="grid gap-4 md:grid-cols-3">
+      {services.map(([title, text]) => (
+        <li key={title} className="rounded-3xl border-t-4 border-accent bg-white p-6 shadow-sm ring-1 ring-black/5">
+          <h3 className="text-xl font-bold">{title}</h3><p className="mt-2 text-slate-600">{text}</p>
+        </li>
+      ))}
+    </ul>
   );
 }
