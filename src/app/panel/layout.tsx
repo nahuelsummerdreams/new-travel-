@@ -1,4 +1,5 @@
 import { signOut } from "@/app/login/actions";
+import { DeveloperCredit } from "@/components/developer-credit";
 import { Brand } from "@/components/brand";
 import { Sidebar } from "@/components/sidebar";
 import { requireProfile } from "@/lib/auth";
@@ -18,6 +19,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <button className="text-sm text-brand-100 underline-offset-4 hover:underline">Cerrar sesión</button>
           </form>
         </div>
+        <DeveloperCredit className="hidden px-3 lg:flex" />
       </aside>
       <main className="min-w-0 p-5 lg:p-8">
         <form action="/panel/buscar" role="search" aria-label="Buscador general" className="mx-auto mb-5 flex max-w-6xl gap-2 print:hidden">

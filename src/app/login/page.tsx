@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { DeveloperCredit } from "@/components/developer-credit";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { getSession } from "@/lib/auth";
 import { signIn, signOut } from "./actions";
@@ -18,7 +19,7 @@ export default async function Login() {
           <h1 className="max-w-md text-5xl leading-tight font-semibold">Cada salida, bajo control.</h1>
           <p className="mt-4 max-w-sm text-brand-100">Pasajeros, reservas, pagos y grupos en un solo lugar.</p>
         </div>
-        <p className="relative text-xs text-brand-100/70">Desarrollado por Digital Studio</p>
+        <DeveloperCredit className="relative text-white" />
       </section>
       <section className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
@@ -40,6 +41,7 @@ export default async function Login() {
               <SubmitButton>Ingresar</SubmitButton>
             </ActionForm>
           )}
+          <DeveloperCredit onLight className="mt-8 justify-center text-slate-600 lg:hidden" />
         </div>
       </section>
     </main>

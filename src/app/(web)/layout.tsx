@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { DeveloperCredit } from "@/components/developer-credit";
 import { WhatsAppButton, priceNote } from "@/components/web";
 import { getSite } from "@/lib/public-data";
 
@@ -34,7 +35,7 @@ export default async function WebLayout({ children }: { children: React.ReactNod
         <div className="mx-auto max-w-6xl space-y-2">
           <p className="font-extrabold tracking-wide text-white uppercase">New <span className="text-accent">Travel</span></p>
           <p className="max-w-2xl">{priceNote}</p>
-          <p className="flex flex-wrap gap-4 pt-2 text-xs text-brand-100/70"><span>Desarrollado por Digital Studio</span><Link href="/panel" className="hover:underline">Acceso del equipo</Link></p>
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2"><DeveloperCredit /><Link href="/panel" className="text-xs text-brand-100/70 hover:underline">Acceso del equipo</Link></div>
         </div>
       </footer>
       {site.whatsapp && (
