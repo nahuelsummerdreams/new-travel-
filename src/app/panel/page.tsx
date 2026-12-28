@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tripStatus, type TripStatus } from "@/lib/catalog";
+import { Pending } from "@/components/pending";
 import { actionLabel, tableLabel } from "@/lib/audit";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatDateTime, formatMoney, todayInArgentina, type Currency } from "@/lib/format";
@@ -63,6 +64,8 @@ export default async function Dashboard() {
             <p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p></div>
         ))}
       </section>
+
+      <Pending isAdmin={isAdmin} />
 
       {s.money && (
         <section className="card" aria-label="Finanzas">

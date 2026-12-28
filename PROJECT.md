@@ -10,7 +10,7 @@ más una web pública que muestra lo publicado y deriva consultas a WhatsApp.
 2 socios (acceso total), 3 recepcionistas (operación diaria) y visitantes de la web pública.
 
 ## Estado
-Fases 1 a 3 construidas y probadas en local; ingreso confirmado en la nube. Ver [ROADMAP.md](ROADMAP.md).
+Fases 1 a 3 construidas y probadas en local; ingreso confirmado en la nube. Ver [ROADMAP.md](ROADMAP.md) y [PRODUCCION.md](PRODUCCION.md).
 
 ## Puesta en marcha
 ```bash
