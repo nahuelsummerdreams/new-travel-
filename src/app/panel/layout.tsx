@@ -1,3 +1,6 @@
+import { Bell } from "lucide-react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/login/actions";
 import { Assistant } from "@/components/assistant";
 import { DeveloperCredit } from "@/components/developer-credit";
@@ -8,6 +11,9 @@ import { navigationFor, roleLabel } from "@/lib/roles";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile();
+  // Si las alertas no se pueden calcular, el panel sigue funcionando sin el contador.
+  const alerts = await (await createClient()).rpc("alerts");
+  const pending = Array.isArray(alerts.data) ? alerts.data.length : 0;
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr] print:block">
       <aside className="flex flex-col gap-4 bg-brand-900 p-4 text-white lg:sticky lg:top-0 lg:h-screen print:hidden">
@@ -26,6 +32,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <form action="/panel/buscar" role="search" aria-label="Buscador general" className="mx-auto mb-5 flex max-w-6xl gap-2 print:hidden">
           <input className="input max-w-md" name="q" placeholder="Buscar pasajero, DNI, salida o paquete" aria-label="Buscar en todo el sistema" required />
           <button className="btn-ghost">Buscar</button>
+          <Link href="/panel/alertas" className="btn-ghost relative ml-auto" aria-label={`Alertas: ${pending}`}>
+            <Bell size={18} aria-hidden />
+            {pending > 0 && <span className="absolute -top-2 -right-2 rounded-full bg-accent px-1.5 text-xs font-bold text-brand-900">{pending > 99 ? "99+" : pending}</span>}
+          </Link>
         </form>
         {children}
       </main>

@@ -7,7 +7,7 @@ import { ActionForm, SubmitButton } from "@/components/form";
 import { PassengerFields, type Passenger } from "@/components/passenger-fields";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatDateTime, formatMoney, type Currency } from "@/lib/format";
-import { reservationStatus, type ReservationStatus } from "@/lib/reservations";
+import { receiptCode, reservationStatus, type ReservationStatus } from "@/lib/reservations";
 import { createClient } from "@/lib/supabase/server";
 import { setArchived, updatePassenger } from "../actions";
 
@@ -47,6 +47,11 @@ export default async function PassengerPage({ params, searchParams }: {
     : null;
   if (balances?.error) throw new Error("No se pudieron leer los saldos.");
   const money = new Map(balances?.data?.map((b) => [b.reservation_id, b]));
+  const history = list.length
+    ? await supabase.from("payments").select("id, amount, currency, paid_on, receipt_number, voided_at, reservation_id")
+        .in("reservation_id", list.map((b) => b.reservation_id)).order("paid_on", { ascending: false })
+    : null;
+  if (history?.error) throw new Error("No se pudo leer el historial de pagos.");
   const team = activity ? await supabase.from("profiles").select("id, full_name") : null;
   const names = new Map(team?.data?.map((u) => [u.id, u.full_name]));
   const created = (await searchParams).alta === "1";
@@ -81,6 +86,20 @@ export default async function PassengerPage({ params, searchParams }: {
           </ul>
         )}
       </section>
+
+      {!!history?.data.length && (
+        <section className="card" aria-label="Historial de pagos">
+          <h2 className="font-semibold">Pagos de sus reservas</h2>
+          <ul className="mt-2 divide-y divide-slate-100 text-sm">
+            {history.data.map((h) => (
+              <li key={h.id} className="flex justify-between gap-3 py-2">
+                <Link className="text-brand-600 hover:underline" href={`/panel/reservas/${h.reservation_id}/recibo/${h.id}`}>{formatDate(h.paid_on)} · Comprobante {receiptCode(h.receipt_number)}</Link>
+                <span className={h.voided_at ? "text-slate-400 line-through" : "tabular-nums"}>{formatMoney(h.amount, h.currency as Currency)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <Documents passengerId={p.id} items={documents.data} isAdmin={isAdmin} />
 

@@ -7,6 +7,13 @@ export const tripStatus = {
 } as const;
 export type TripStatus = keyof typeof tripStatus;
 
+/** El estado avanza solo con las fechas: confirmada o en preparación pasa a "En curso" y luego a "Finalizado". */
+export function effectiveTripStatus(t: { status: TripStatus; departure_date: string; return_date: string }, today: string): TripStatus {
+  if (t.status !== "confirmed" && t.status !== "preparing") return t.status;
+  if (today > t.return_date) return "finished";
+  return today >= t.departure_date ? "in_progress" : t.status;
+}
+
 /** Acepta importes como se escriben en Argentina (1.200.000,50) y devuelve texto para numeric. */
 export function parseAmount(input: string): string | null {
   let v = input.trim().replace(/[$\s]/g, "");

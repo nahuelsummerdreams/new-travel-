@@ -114,6 +114,21 @@ reset role;
 update trips set capacity = 2 where id = '30000000-0000-0000-0000-000000000001';
 set role authenticated;
 
+-- Caja y alertas
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.denied($q$insert into cash_movements (organization_id,kind,concept,amount,method,moved_on) values (private.current_org(),'expense','x',1,'cash',current_date)$q$,'recepción no carga caja');
+select t.ok((select count(*) from cash_movements)=0 and (select count(*) from cash_book where source='cash')=0,'recepción no ve movimientos de caja');
+select t.denied($q$select cash_totals('2000-01-01','2100-01-01')$q$,'recepción no ve totales de caja');
+select t.ok(jsonb_array_length(alerts())>0,'recepción ve alertas operativas');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into cash_movements (organization_id,kind,concept,amount,method,moved_on) values (private.current_org(),'expense','Micro',100000,'transfer',current_date);
+select t.ok((cash_totals('2000-01-01','2100-01-01')->0->>'balance')::numeric=400000,'saldo de caja = cobrado - egresos, sin anulados');
+select t.denied($q$update cash_movements set amount=1$q$,'un movimiento de caja no se edita');
+select t.denied($q$delete from cash_movements$q$,'un movimiento de caja no se borra');
+select t.denied(format('insert into cash_movements (organization_id,kind,concept,amount,method,moved_on,reservation_id) values (private.current_org(),''refund'',''x'',1,''cash'',current_date,%L)', :'rid'),'no se devuelve sobre una reserva activa');
+select void_cash_movement((select id from cash_movements limit 1), 'error');
+select t.ok((cash_totals('2000-01-01','2100-01-01')->0->>'balance')::numeric=500000,'anular recalcula la caja');
+
 -- Otra agencia
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 select t.ok((select count(*) from passengers)+(select count(*) from trips)+(select count(*) from payments)=0,'aislamiento entre agencias');

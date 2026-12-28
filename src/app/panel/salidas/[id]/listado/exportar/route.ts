@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireProfile } from "@/lib/auth";
-import { toPdf, toXlsx } from "@/lib/export";
+import { toCsv, toPdf, toXlsx } from "@/lib/export";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { adminOnlyFormats, formats, table, type Format, type ListRow } from "@/lib/listing";
 import { loadListing } from "@/lib/listing-data";
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const format = search.get("formato") as Format;
   const type = search.get("tipo");
   const version = Number(search.get("version") ?? 0);
-  if (!id.success || !(format in formats) || (type !== "xlsx" && type !== "pdf")) return new NextResponse("Pedido inválido", { status: 400 });
+  if (!id.success || !(format in formats) || (type !== "xlsx" && type !== "pdf" && type !== "csv")) return new NextResponse("Pedido inválido", { status: 400 });
   if (adminOnlyFormats.includes(format) && profile.role !== "admin") return new NextResponse("No autorizado", { status: 403 });
 
   const live = await loadListing(id.data, format === "financiero");
@@ -33,11 +33,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const title = `${formats[format]} · ${live.trip.name}`;
   const subtitle = `New Travel · Salida ${formatDate(live.trip.departure_date)} · ${rows.length} pasajeros · ${stamp}`;
-  const bytes = type === "xlsx" ? await toXlsx(title, subtitle, table(rows, format)) : await toPdf(title, subtitle, table(rows, format));
+  const data = table(rows, format);
+  const bytes = type === "csv" ? toCsv(data) : type === "xlsx" ? await toXlsx(title, subtitle, data) : await toPdf(title, subtitle, data);
   const slug = live.trip.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
   return new NextResponse(new Uint8Array(bytes), {
     headers: {
-      "Content-Type": type === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Type": type === "csv" ? "text/csv; charset=utf-8" : type === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename="${format}-${slug}-${live.trip.departure_date}${version ? `-v${version}` : ""}.${type}"`,
       "Cache-Control": "no-store",
     },

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/fields";
 import { requireProfile } from "@/lib/auth";
 import { days, isIsoDate, label, phaseOn, range, shift, views, type Phase, type View } from "@/lib/calendar";
-import { tripStatus, type TripStatus } from "@/lib/catalog";
+import { effectiveTripStatus, tripStatus, type TripStatus } from "@/lib/catalog";
 import { formatDate, todayInArgentina } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -71,7 +71,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   if (clean(q)) query = query.ilike("name", `%${clean(q)}%`);
   const [result, destinations] = await Promise.all([query.returns<Trip[]>(), supabase.from("destinations").select("id, name").order("name")]);
   if (result.error || destinations.error) throw new Error("No se pudo leer el calendario.");
-  const trips = result.data;
+  const trips = result.data.map((t) => ({ ...t, status: effectiveTripStatus(t, today) }));
   const occupancy = trips.length
     ? await supabase.from("trip_occupancy").select("trip_id, occupied, available").in("trip_id", trips.map((t) => t.id)) : null;
   if (occupancy?.error) throw new Error("No se pudieron leer los cupos.");

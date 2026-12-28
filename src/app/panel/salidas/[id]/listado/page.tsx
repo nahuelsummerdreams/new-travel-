@@ -45,6 +45,7 @@ export default async function Listing({ params, searchParams }: { params: Promis
         <div className="flex flex-wrap gap-2 print:hidden">
           <a className="btn-ghost" href={download("xlsx")}>Excel</a>
           <a className="btn-ghost" href={download("pdf")}>PDF</a>
+          <a className="btn-ghost" href={download("csv")}>CSV</a>
           <PrintButton />
         </div>
       </header>

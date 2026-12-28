@@ -14,3 +14,8 @@ Una fase se cierra cuando sus funciones principales están probadas.
 - [ ] **6. Testing integral** — seguridad, permisos, flujos completos, responsive.
 
 El esquema ya cubre las fases 2 a 5; faltan sus pantallas.
+
+## Agregado después
+Caja con anulación, alertas, exportación a CSV, cambio de pasajeros, número de reserva y estados de salida por fecha.
+**Falta:** recuperación de contraseña por correo, transportista y contactos por salida, asientos y grupos,
+tipos de habitación, tipo de viaje y filtros de mes/año en el calendario.

@@ -7,10 +7,12 @@ export type NavItem = { href: string; label: string; adminOnly?: boolean };
 // Se agrega una entrada solo cuando el módulo funciona: sin enlaces muertos.
 export const navigation: NavItem[] = [
   { href: "/panel", label: "Inicio" },
+  { href: "/panel/alertas", label: "Alertas" },
   { href: "/panel/pasajeros", label: "Pasajeros" },
   { href: "/panel/paquetes", label: "Paquetes" },
   { href: "/panel/salidas", label: "Salidas" },
   { href: "/panel/reservas", label: "Reservas" },
+  { href: "/panel/caja", label: "Caja", adminOnly: true },
   { href: "/panel/calendario", label: "Calendario" },
   { href: "/panel/documentacion", label: "Documentación" },
   { href: "/panel/reportes", label: "Reportes", adminOnly: true },

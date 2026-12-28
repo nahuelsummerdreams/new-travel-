@@ -8,8 +8,8 @@ import { Itinerary } from "@/components/itinerary";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { TripFields, type Trip } from "@/components/trip-fields";
 import { requireProfile } from "@/lib/auth";
-import { tripStatus } from "@/lib/catalog";
-import { formatDate, formatMoney } from "@/lib/format";
+import { effectiveTripStatus, tripStatus } from "@/lib/catalog";
+import { formatDate, formatMoney, todayInArgentina } from "@/lib/format";
 import { reservationStatus, type ReservationStatus } from "@/lib/reservations";
 import { createClient } from "@/lib/supabase/server";
 import { deleteTrip, saveTrip } from "../actions";
@@ -45,7 +45,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         <h1 className="text-2xl font-semibold">{t.name}</h1>
         <p className="text-sm text-slate-500">{formatDate(t.departure_date)} al {formatDate(t.return_date)} · {formatMoney(t.price_per_passenger, t.currency)} por pasajero</p>
         <p className="mt-2 flex gap-2">
-          <Badge tone={t.status === "confirmed" ? "green" : "slate"}>{tripStatus[t.status]}</Badge>
+          <Badge tone={t.status === "confirmed" ? "green" : "slate"}>{tripStatus[effectiveTripStatus(t, todayInArgentina())]}</Badge>
           {seats.data?.available === 0 && <Badge tone="orange">Completo</Badge>}
           {t.published && <Badge tone="green">Publicada</Badge>}
         </p>

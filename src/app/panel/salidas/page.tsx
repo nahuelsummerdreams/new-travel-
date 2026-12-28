@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/fields";
 import { requireProfile } from "@/lib/auth";
-import { tripStatus, type TripStatus } from "@/lib/catalog";
+import { effectiveTripStatus, tripStatus, type TripStatus } from "@/lib/catalog";
 import { formatDate, todayInArgentina } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -57,7 +57,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
                 <div className="flex items-center gap-2">
                   <span className="tabular-nums">{s?.occupied ?? 0}/{t.capacity}</span>
                   {s?.available === 0 && <Badge tone="orange">Completo</Badge>}
-                  <Badge tone={t.status === "confirmed" ? "green" : t.status === "cancelled" ? "red" : "slate"}>{tripStatus[t.status as TripStatus]}</Badge>
+                  <Badge tone={t.status === "confirmed" ? "green" : t.status === "cancelled" ? "red" : "slate"}>{tripStatus[effectiveTripStatus(t as { status: TripStatus; departure_date: string; return_date: string }, todayInArgentina())]}</Badge>
                 </div>
               </li>
             );

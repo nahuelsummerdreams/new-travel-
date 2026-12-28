@@ -60,3 +60,9 @@ export async function toPdf(title: string, subtitle: string, t: Table): Promise<
   pdf.getPages().forEach((p, i, all) => p.drawText(`Página ${i + 1} de ${all.length}`, { x: width - margin - 60, y: 18, size: 7, font }));
   return pdf.save();
 }
+
+/** CSV para Excel en español (separador ";" y BOM). Las celdas que Excel leería como fórmula se neutralizan. */
+export function toCsv(t: Pick<Table, "headers" | "body">): Buffer {
+  const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) && !/^-?[\d.,$ ]+$/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+  return Buffer.from(`\uFEFF${[t.headers, ...t.body].map((r) => r.map(cell).join(";")).join("\r\n")}\r\n`, "utf8");
+}

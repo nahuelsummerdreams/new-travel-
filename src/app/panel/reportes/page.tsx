@@ -63,6 +63,14 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
         </select>
         <button className="btn-ghost">Aplicar</button>
       </form>
+      <section className="card flex flex-wrap items-center gap-x-6 gap-y-2 text-sm print:hidden" aria-label="Descargas">
+        <h2 className="font-semibold">Descargar</h2>
+        {([["pagos", "Pagos del período"], ["saldos", "Saldos pendientes"], ["reservas", "Reservas del período"], ["caja", "Libro de caja"]] as const).map(([key, title]) => (
+          <span key={key}>{title}: {(["xlsx", "pdf", "csv"] as const).map((t) => (
+            <a key={t} className="ml-1 text-brand-600 uppercase underline" aria-label={`${title} en ${t}`} href={`/panel/reportes/exportar?que=${key}&tipo=${t}&desde=${from}&hasta=${to}`}>{t}</a>
+          ))}</span>
+        ))}
+      </section>
       <p className="text-sm text-slate-500">Del {formatDate(from)} al {formatDate(to)}. Ventas y reservas según la fecha de reserva; cobros según la fecha de pago; salidas según la fecha de partida. “Cobrado” es todo el dinero ingresado, incluso de reservas luego canceladas.</p>
 
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">

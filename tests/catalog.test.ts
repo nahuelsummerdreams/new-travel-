@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { packageSchema, parseAmount, tripSchema } from "../src/lib/catalog";
+import { effectiveTripStatus, packageSchema, parseAmount, tripSchema } from "../src/lib/catalog";
 
 describe("importes", () => {
   it.each([["1.200.000", "1200000"], ["1.200.000,50", "1200000.50"], ["$ 950000", "950000"], ["1500.75", "1500.75"]])(
@@ -22,4 +22,12 @@ describe("salidas y paquetes", () => {
     included: "Hotel\n\n Traslados ", excluded: "", terms: "", notes: "", duration_days: "", reference_price: "",
     currency: "ARS", status: "draft",
   }).included).toEqual(["Hotel", "Traslados"]));
+});
+
+describe("estado automático", () => {
+  const t = { status: "confirmed" as const, departure_date: "2027-01-05", return_date: "2027-01-10" };
+  it("avanza con las fechas y respeta cancelados", () => {
+    expect(["2027-01-04", "2027-01-05", "2027-01-11"].map((d) => effectiveTripStatus(t, d))).toEqual(["confirmed", "in_progress", "finished"]);
+    expect(effectiveTripStatus({ ...t, status: "cancelled" as never }, "2027-01-06")).toBe("cancelled");
+  });
 });
