@@ -13,7 +13,10 @@ export default async function Login() {
   const blocked = session && !session.profile?.active;
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.2fr_1fr]">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-900 via-brand-900 to-[#0a241a] p-12 text-white lg:flex">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-brand-900 p-12 text-white lg:flex">
+        <Image src="/hero.jpg" alt="" fill priority sizes="55vw" className="object-cover" />
+        {/* Velo verde: la foto se ve y el texto conserva contraste. */}
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-900/95 via-brand-900/65 to-brand-900/45" />
         <RouteMap />
         <p className="relative text-sm font-semibold tracking-[0.3em] uppercase">New Travel</p>
         <div className="relative">
@@ -22,8 +25,13 @@ export default async function Login() {
         </div>
         <DeveloperCredit className="relative text-white" />
       </section>
-      <section className="flex items-center justify-center p-6">
-        <div className="w-full max-w-sm">
+      <section className="relative flex items-center justify-center p-6">
+        {/* En celular no hay panel lateral: la foto queda de fondo, detrás de una tarjeta clara. */}
+        <div aria-hidden className="absolute inset-0 lg:hidden">
+          <Image src="/hero.jpg" alt="" fill sizes="(max-width: 1023px) 100vw, 1px" className="object-cover" />
+          <div className="absolute inset-0 bg-brand-900/55" />
+        </div>
+        <div className="relative w-full max-w-sm max-lg:rounded-3xl max-lg:bg-canvas/95 max-lg:p-6 max-lg:shadow-2xl">
           <Image src="/logo.png" alt="New Travel, nuevas experiencias" width={168} height={168} priority className="mx-auto mb-8 drop-shadow-lg" />
           <h2 className="text-center text-2xl font-semibold">Bienvenido nuevamente</h2>
           <p className="mt-1 text-center text-sm text-slate-500">Ingresá a tu espacio de gestión</p>
