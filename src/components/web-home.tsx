@@ -50,7 +50,7 @@ export function Worries() {
         <h2 className="max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">Las dudas, antes de la valija.</h2>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {worries.map(([q, a]) => (
-            <li key={q} className="rounded-3xl bg-white/10 p-5"><p className="text-lg font-bold text-accent">{q}</p><p className="mt-2 text-sm text-brand-100">{a}</p></li>
+            <li key={q} className="reveal rounded-3xl bg-white/10 p-5 transition-colors hover:bg-white/15"><p className="text-lg font-bold text-accent">{q}</p><p className="mt-2 text-sm text-brand-100">{a}</p></li>
           ))}
         </ul>
       </div>
@@ -62,7 +62,7 @@ export function Steps() {
   return (
     <ol className="grid gap-4 md:grid-cols-3">
       {steps.map(([title, text], i) => (
-        <li key={title} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+        <li key={title} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
           <span className="text-4xl font-extrabold text-accent">{i + 1}</span>
           <h3 className="mt-2 text-xl font-bold">{title}</h3><p className="mt-1 text-slate-600">{text}</p>
         </li>
@@ -124,7 +124,7 @@ export function Services() {
   return (
     <ul className="grid gap-4 md:grid-cols-3">
       {services.map(([title, text]) => (
-        <li key={title} className="rounded-3xl border-t-4 border-accent bg-white p-6 shadow-sm ring-1 ring-black/5">
+        <li key={title} className="rounded-3xl border-t-4 border-accent bg-white p-6 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
           <h3 className="text-xl font-bold">{title}</h3><p className="mt-2 text-slate-600">{text}</p>
         </li>
       ))}

@@ -89,7 +89,7 @@ export function TripList({ trips, packages, number }: { trips: PublicTrip[]; pac
 
 export function Section({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
   return (
-    <section className="mx-auto max-w-6xl px-5 py-14">
+    <section className="reveal mx-auto max-w-6xl px-5 py-14">
       <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
       {intro && <p className="mt-2 max-w-xl text-slate-600">{intro}</p>}
       <div className="mt-8">{children}</div>

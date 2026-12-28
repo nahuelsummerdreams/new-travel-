@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PackageGrid, Section, TripList, WhatsAppButton } from "@/components/web";
+import { TripFinder } from "@/components/trip-finder";
 import { Examples, Faq, Services, Steps, TripSearch, Worries } from "@/components/web-home";
 import { getPackages, getSite, getTrips } from "@/lib/public-data";
 import { searchOptions } from "@/lib/search-options";
@@ -13,15 +14,18 @@ export default async function Home() {
     <>
       <section className="relative isolate overflow-hidden">
         <Image src="/hero.jpg" alt="Playa de arena blanca y mar turquesa con barcos, vista desde el aire" fill priority sizes="100vw"
-          className="-z-20 object-cover object-[center_55%]" />
+          className="kenburns -z-20 object-cover object-[center_55%]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-tr from-black/80 via-black/35 to-transparent" />
-        <div className="mx-auto flex min-h-[78vh] w-full max-w-6xl flex-col justify-end px-5 py-10 text-white">
+        <div className="rise mx-auto flex min-h-[82vh] w-full max-w-6xl flex-col justify-end px-5 py-10 text-white">
           <p className="text-sm font-semibold tracking-[0.3em] uppercase">Nuevas experiencias</p>
           <h1 className="mt-3 max-w-3xl text-5xl leading-[1.05] font-bold tracking-tight sm:text-7xl">{site.content.hero_title || (trips.length ? "Tu próximo viaje ya tiene fecha." : "Tu próximo viaje empieza acá.")}</h1>
           <p className="mt-4 mb-8 max-w-xl text-lg text-white/85">{site.content.hero_subtitle || "Elegí el destino, mirá las salidas y viajá en grupo."}</p>
           <TripSearch {...searchOptions(packages, trips)} />
         </div>
       </section>
+      <div className="reveal mx-auto max-w-6xl px-5 pt-14">
+        <TripFinder number={site.whatsapp} withTrips={searchOptions(packages, trips).destinations} />
+      </div>
       <Section title={packages.length === 0 ? "A dónde podés ir" : featured.length ? "Destacados" : "Destinos para elegir"}>
         {packages.length === 0 ? <Examples number={site.whatsapp} />
           : <PackageGrid packages={(featured.length ? featured : packages).slice(0, 6)} trips={trips} number={site.whatsapp} empty="" />}
