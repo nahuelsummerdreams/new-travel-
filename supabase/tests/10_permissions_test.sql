@@ -92,6 +92,11 @@ select t.denied($q$delete from passenger_list_versions$q$,'una versión definiti
 select t.ok((report_summary('2000-01-01','2100-01-01')->'money'->0->>'collected')::numeric=500000,'reporte: cobrado excluye anulados');
 select t.ok((report_summary('2000-01-01','2100-01-01')->'by_destination'->0->>'value')::int=2,'reporte: pasajeros por destino');
 
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.denied($q$select growth_series()$q$,'recepción no ve crecimiento');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.ok(jsonb_array_length(growth_series())=24 and (growth_series()->23->>'collected_ars')::numeric=500000,'crecimiento: 24 meses, cobrado sin anulados');
+
 -- Otra agencia
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 select t.ok((select count(*) from passengers)+(select count(*) from trips)+(select count(*) from payments)=0,'aislamiento entre agencias');

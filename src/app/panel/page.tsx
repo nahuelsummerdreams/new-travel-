@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tripStatus, type TripStatus } from "@/lib/catalog";
+import { GrowthChart } from "@/components/growth-chart";
+import type { Month } from "@/lib/growth";
 import { Pending } from "@/components/pending";
 import { actionLabel, tableLabel } from "@/lib/audit";
 import { requireProfile } from "@/lib/auth";
@@ -21,15 +23,16 @@ export default async function Dashboard() {
   const isAdmin = profile.role === "admin";
   const supabase = await createClient();
 
-  const [stats, trips, activity, team] = await Promise.all([
+  const [stats, trips, activity, team, growth] = await Promise.all([
     supabase.rpc("dashboard_stats"),
     supabase.from("trips").select("id, name, departure_date, capacity, status")
       .gte("departure_date", todayInArgentina()).neq("status", "cancelled").order("departure_date").limit(5),
     isAdmin ? supabase.from("users_activity").select("id, action, table_name, user_id, created_at")
       .order("created_at", { ascending: false }).limit(8) : null,
     isAdmin ? supabase.from("profiles").select("id, full_name") : null,
+    isAdmin ? supabase.rpc("growth_series") : null,
   ]);
-  if (stats.error || trips.error || activity?.error || team?.error) throw new Error("No se pudo cargar el inicio.");
+  if (stats.error || trips.error || activity?.error || team?.error || growth?.error) throw new Error("No se pudo cargar el inicio.");
 
   const s = stats.data as Stats;
   const upcoming = (trips.data ?? []) as Trip[];
@@ -66,6 +69,8 @@ export default async function Dashboard() {
       </section>
 
       <Pending isAdmin={isAdmin} />
+
+      {growth && <GrowthChart series={growth.data as Month[]} />}
 
       {s.money && (
         <section className="card" aria-label="Finanzas">
