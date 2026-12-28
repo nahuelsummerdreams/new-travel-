@@ -9,14 +9,15 @@
 - [ ] **Supabase:** Authentication → desactivar *Allow new users to sign up*; activar protección de contraseñas filtradas.
 - [ ] Cambiar la contraseña del primer socio si es débil (Mi cuenta).
 
-## 2. Rama de producción
-El repositorio solo tiene la rama de trabajo, y GitHub la usa como principal. Crear `main` desde ella y
-elegirla en Vercel → Settings → Git → Production Branch, para que cada cambio se pruebe antes de publicarse.
+## 2. Publicación (hecha el 28/12/2026)
+Producción: https://new-travel-kappa.vercel.app (web pública) y `/panel` (sistema interno).
+La rama `main` es la versión publicada; el trabajo sigue en ramas aparte.
+- [ ] Vercel → Settings → Git → Production Branch: confirmar que sea `main`.
+- [ ] Probar en una ventana de incógnito que la web abra sin cuenta de Vercel (Settings → Deployment Protection).
+- [ ] Definir dominio propio (Vercel → Domains).
 
-## 3. Publicación
-- [ ] Publicar `main` en producción.
-- [ ] Definir dominio propio (Vercel → Domains). Sin dominio, verificar si la URL `.vercel.app` queda pública
-      (Settings → Deployment Protection).
+## 3. Cómo publicar un cambio
+Probarlo en la vista previa de la rama de trabajo y recién entonces llevarlo a `main`.
 
 ## 4. Prueba de humo en la nube (con datos inventados)
 - [ ] Las tres recepcionistas ya existen: ingresar y cambiar la clave temporal. Falta el segundo socio.
