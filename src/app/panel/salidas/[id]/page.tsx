@@ -9,8 +9,11 @@ import { TripFields, type Trip } from "@/components/trip-fields";
 import { requireProfile } from "@/lib/auth";
 import { tripStatus } from "@/lib/catalog";
 import { formatDate, formatMoney } from "@/lib/format";
+import { reservationStatus, type ReservationStatus } from "@/lib/reservations";
 import { createClient } from "@/lib/supabase/server";
 import { deleteTrip, saveTrip } from "../actions";
+
+type Booking = { id: string; status: ReservationStatus; holder: { first_name: string; last_name: string }; reservation_passengers: unknown[] };
 
 export const metadata: Metadata = { title: "Salida" };
 
@@ -20,12 +23,15 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
   const supabase = await createClient();
-  const [trip, seats, packages] = await Promise.all([
+  const [trip, seats, packages, bookings] = await Promise.all([
     supabase.from("trips").select("*").eq("id", id.data).maybeSingle<Trip>(),
     supabase.from("trip_occupancy").select("occupied, available").eq("trip_id", id.data).maybeSingle(),
     supabase.from("packages").select("id, name").order("name"),
+    supabase.from("reservations")
+      .select("id, status, holder:passengers!reservations_organization_id_holder_passenger_id_fkey(first_name, last_name), reservation_passengers(passenger_id)")
+      .eq("trip_id", id.data).order("reserved_at").returns<Booking[]>(),
   ]);
-  if (trip.error || seats.error || packages.error) throw new Error("No se pudo leer la salida.");
+  if (trip.error || seats.error || packages.error || bookings.error) throw new Error("No se pudo leer la salida.");
   const t = trip.data;
   if (!t) notFound();
 
@@ -47,6 +53,23 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
           <div key={k} className="card"><dt className="text-sm text-slate-500">{k}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{v}</dd></div>
         ))}
       </dl>
+
+      <section className="card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-semibold">Reservas</h2>
+          {["preparing", "confirmed"].includes(t.status) && seats.data?.available !== 0 && <Link className="btn-ghost" href={`/panel/reservas/nueva?salida=${t.id}`}>Nueva reserva</Link>}
+        </div>
+        {bookings.data.length === 0 ? <p className="mt-2 text-sm text-slate-500">Sin reservas todavía.</p> : (
+          <ul className="mt-2 divide-y divide-slate-100 text-sm">
+            {bookings.data.map((b) => (
+              <li key={b.id} className="flex justify-between gap-3 py-2">
+                <Link className="text-brand-600 hover:underline" href={`/panel/reservas/${b.id}`}>{b.holder.last_name}, {b.holder.first_name}</Link>
+                <span className="text-slate-500">{b.reservation_passengers.length} pas. · {reservationStatus[b.status]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <ActionForm action={saveTrip} className="card grid gap-4 sm:grid-cols-2">
         <input type="hidden" name="id" value={t.id} />

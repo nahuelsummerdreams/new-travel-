@@ -6,14 +6,12 @@ import { ActionForm, SubmitButton } from "@/components/form";
 import { PassengerFields, type Passenger } from "@/components/passenger-fields";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatDateTime, formatMoney, type Currency } from "@/lib/format";
+import { reservationStatus, type ReservationStatus } from "@/lib/reservations";
 import { createClient } from "@/lib/supabase/server";
 import { setArchived, updatePassenger } from "../actions";
 
 export const metadata: Metadata = { title: "Ficha del pasajero" };
 
-const statusLabel: Record<string, string> = {
-  pending: "Pendiente", reserved: "Reservada", confirmed: "Confirmada", cancelled: "Cancelada", finished: "Finalizada",
-};
 type Booking = {
   reservation_id: string;
   reservations: { status: string; trips: { name: string; departure_date: string } };
@@ -60,15 +58,18 @@ export default async function PassengerPage({ params, searchParams }: {
       {created && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">Pasajero registrado.</p>}
 
       <section className="card">
-        <h2 className="font-semibold">Viajes y saldos</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-semibold">Viajes y saldos</h2>
+          {!p.archived_at && <Link className="btn-ghost" href={`/panel/reservas/nueva?pasajero=${p.id}`}>Nueva reserva</Link>}
+        </div>
         {list.length === 0 ? <p className="mt-2 text-sm text-slate-500">Sin reservas todavía.</p> : (
           <ul className="mt-2 divide-y divide-slate-100">
             {list.map((b) => {
               const m = money.get(b.reservation_id);
               return (
                 <li key={b.reservation_id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
-                  <span><span className="font-medium">{b.reservations.trips.name}</span>
-                    <span className="block text-slate-500">{formatDate(b.reservations.trips.departure_date)} · {statusLabel[b.reservations.status]}</span></span>
+                  <span><Link className="font-medium text-brand-600 hover:underline" href={`/panel/reservas/${b.reservation_id}`}>{b.reservations.trips.name}</Link>
+                    <span className="block text-slate-500">{formatDate(b.reservations.trips.departure_date)} · {reservationStatus[b.reservations.status as ReservationStatus]}</span></span>
                   {m && <span className="text-right tabular-nums">Saldo de la reserva: {formatMoney(m.balance, m.currency as Currency)}
                     <span className="block text-slate-500">Pagado {formatMoney(m.paid, m.currency as Currency)} de {formatMoney(m.total_price, m.currency as Currency)}</span></span>}
                 </li>

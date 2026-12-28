@@ -5,7 +5,8 @@ Una fase se cierra cuando sus funciones principales están probadas.
 - [ ] **1. Fundamentos** — Next.js, Supabase, identidad, ingreso, usuarios, roles, base con RLS.
       Probado en local; ingreso del primer socio confirmado en la nube. *Falta:* clave de servicio en Vercel,
       resto de los usuarios y publicación en producción.
-- [ ] **2. Operaciones** — ~~pasajeros, paquetes, salidas~~ (listos; fotos en Fase 5), reservas, pagos y comprobante.
+- [ ] **2. Operaciones** — ~~pasajeros, paquetes, salidas, reservas, pagos y comprobante~~ (listos; fotos en Fase 5).
+      *Falta:* agregar o quitar pasajeros de una reserva ya creada y registrar devoluciones.
 - [ ] **3. Planificación** — calendario (mes, semana, día, año), cronogramas, habitaciones, documentación.
 - [ ] **4. Reportes** — listados, versión definitiva de salida, Excel, PDF, impresión, gráficos, auditoría.
 - [ ] **5. Web pública** — inicio, destinos, paquetes, próximas salidas, ofertas, nosotros, contacto, WhatsApp.

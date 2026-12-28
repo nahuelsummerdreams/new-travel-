@@ -51,9 +51,15 @@ export default async function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <header>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
         <h1 className="text-2xl font-semibold">Hola, {profile.full_name.split(" ")[0]}</h1>
         <p className="text-sm text-slate-500">{isAdmin ? "Así está la agencia hoy." : "Tu operación de hoy."}</p>
+        </div>
+        <div className="flex gap-2">
+          <Link className="btn-ghost" href="/panel/pasajeros/nuevo">Nuevo pasajero</Link>
+          <Link className="btn" href="/panel/reservas/nueva">Nueva reserva</Link>
+        </div>
       </header>
 
       <section aria-label="Indicadores" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
