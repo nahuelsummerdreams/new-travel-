@@ -36,7 +36,7 @@ export default async function WebLayout({ children }: { children: React.ReactNod
         <div className="mx-auto max-w-6xl space-y-2">
           <p className="font-extrabold tracking-wide text-white uppercase">New <span className="text-accent">Travel</span></p>
           <p className="max-w-2xl">{priceNote}</p>
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2"><DeveloperCredit /><Link href="/panel" className="text-xs text-brand-100/70 hover:underline">Acceso del equipo</Link></div>
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2"><DeveloperCredit /><span className="flex gap-4 text-xs text-brand-100/70"><Link href="/creditos" className="hover:underline">Créditos de fotos</Link><Link href="/panel" className="hover:underline">Acceso del equipo</Link></span></div>
         </div>
       </footer>
       <Assistant area="web" whatsapp={site.whatsapp} />
