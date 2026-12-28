@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Estimator } from "@/components/estimator";
 import { Photo, TripList, WhatsAppButton, priceNote } from "@/components/web";
 import { formatMoney } from "@/lib/format";
 import { getPackages, getSite, getTrips } from "@/lib/public-data";
@@ -52,6 +53,7 @@ export default async function PackagePage({ params }: Props) {
           <p>{p.reference_price == null ? <span className="text-xl font-bold">Precio a consultar</span> : (
             <><span className="block text-sm text-slate-500">Desde</span><span className="text-3xl font-bold">{formatMoney(p.reference_price, p.currency)}</span><span className="block text-sm text-slate-500">{p.currency} por persona</span></>
           )}</p>
+          {p.reference_price != null && <Estimator price={p.reference_price} currency={p.currency} number={site.whatsapp} name={p.name} />}
           <dl className="space-y-1 text-sm">{facts.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-slate-500">{k}</dt><dd className="text-right">{v}</dd></div>)}</dl>
           <WhatsAppButton number={site.whatsapp} message={`Hola New Travel, quiero consultar por el paquete “${p.name}” (${p.destination}).`} className="w-full" />
           <Link className="block text-center text-sm text-brand-600 underline" href="/paquetes">Ver otros paquetes</Link>
