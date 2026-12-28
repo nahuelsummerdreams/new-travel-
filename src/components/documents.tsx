@@ -53,7 +53,7 @@ export function Documents({ passengerId, items, isAdmin }: { passengerId: string
           })}
         </ul>
       )}
-      {isAdmin && <DocumentUpload passengerId={passengerId} />}
+      <DocumentUpload passengerId={passengerId} />
     </section>
   );
 }

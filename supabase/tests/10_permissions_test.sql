@@ -129,6 +129,20 @@ select t.denied(format('insert into cash_movements (organization_id,kind,concept
 select void_cash_movement((select id from cash_movements limit 1), 'error');
 select t.ok((cash_totals('2000-01-01','2100-01-01')->0->>'balance')::numeric=500000,'anular recalcula la caja');
 
+-- Cuotas y documentación de recepción
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into passenger_documents (organization_id,passenger_id,doc_type,status) values (private.current_org(),'40000000-0000-0000-0000-000000000002','dni','complete');
+select t.ok((select count(*) from passenger_documents where doc_type='dni')>=1,'recepción carga documentación');
+select t.denied($q$delete from passenger_documents$q$,'recepción no borra documentación');
+select t.denied($q$update passenger_documents set status='pending'$q$,'recepción no modifica documentación');
+select t.denied($q$update passengers set dni='99999999'$q$,'recepción no cambia DNI');
+select set_payment_plan(:'rid', 3, current_date);
+select t.ok((select count(*) from installments where reservation_id=:'rid')=3 and (select sum(amount) from installments where reservation_id=:'rid')=(select balance from reservation_balances where reservation_id=:'rid'),'las cuotas suman el saldo');
+select t.ok(not (select bool_or(paid) from installment_status where reservation_id=:'rid'),'ninguna cuota paga todavía');
+select register_payment(:'rid', (select amount from installments where reservation_id=:'rid' and number=1), 'cash');
+select t.ok((select array_agg(paid order by number) from installment_status where reservation_id=:'rid')=array[true,false,false],'el pago cubre la primera cuota');
+select t.denied($q$update installments set amount=1$q$,'las cuotas no se editan a mano');
+
 -- Otra agencia
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 select t.ok((select count(*) from passengers)+(select count(*) from trips)+(select count(*) from payments)=0,'aislamiento entre agencias');

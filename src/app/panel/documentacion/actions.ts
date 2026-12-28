@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/components/form";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, requireProfile } from "@/lib/auth";
 import { dbMessage } from "@/lib/db-errors";
 import { allowedFiles } from "@/lib/documents";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +12,7 @@ const BUCKET = "passenger-documents";
 
 /** El archivo se sube directo desde el navegador (Vercel limita el cuerpo de las acciones a 4,5 MB). */
 export async function prepareUpload(passengerId: string, mime: string): Promise<{ path: string; token: string } | { error: string }> {
-  await requireAdmin();
+  await requireProfile();
   const id = z.uuid().safeParse(passengerId);
   const ext = allowedFiles[mime as keyof typeof allowedFiles];
   if (!id.success || !ext) return { error: "Formato no admitido. Usá JPG, PNG, WebP o PDF." };
@@ -34,7 +34,7 @@ const record = z.object({
 });
 
 export async function saveDocument(_: FormState, data: FormData): Promise<FormState> {
-  await requireAdmin();
+  await requireProfile();
   const parsed = record.safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await createClient();

@@ -116,3 +116,16 @@ export async function setPassengers(_: FormState, data: FormData): Promise<FormS
   revalidatePath("/panel", "layout");
   return { ok: "Pasajeros actualizados." };
 }
+
+export async function setPaymentPlan(_: FormState, data: FormData): Promise<FormState> {
+  await requireProfile();
+  const parsed = z.object({
+    id: z.uuid(), count: z.coerce.number().int().min(1, "Elegí las cuotas.").max(24, "Hasta 24 cuotas."), first: z.iso.date("Falta el primer vencimiento."),
+  }).safeParse(Object.fromEntries(data));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_payment_plan", { p_reservation_id: parsed.data.id, p_count: parsed.data.count, p_first_due: parsed.data.first });
+  if (error) return { error: dbMessage(error, "No se pudo armar el plan.") };
+  revalidatePath("/panel", "layout");
+  return { ok: "Plan de cuotas guardado." };
+}

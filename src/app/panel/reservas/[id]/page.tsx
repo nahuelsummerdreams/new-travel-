@@ -5,18 +5,22 @@ import { z } from "zod";
 import { Badge, Field, Select } from "@/components/fields";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { PassengerPicker } from "@/components/passenger-picker";
+import { ReservationSteps } from "@/components/reservation-steps";
+import { passengerStatus, type DocStatus, type DocType } from "@/lib/documents";
+import { whatsappLink } from "@/lib/site";
+import { toWhatsApp } from "@/lib/whatsapp";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatMoney, todayInArgentina, type Currency } from "@/lib/format";
 import { paymentKind, paymentMethod, receiptCode, reservationStatus, type ReservationStatus } from "@/lib/reservations";
 import { createClient } from "@/lib/supabase/server";
-import { registerPayment, setPassengers, updateReservation, voidPayment } from "../actions";
+import { registerPayment, setPassengers, setPaymentPlan, updateReservation, voidPayment } from "../actions";
 
 export const metadata: Metadata = { title: "Reserva" };
 
 type Reservation = {
   id: string; number: number; status: ReservationStatus; total_price: number; currency: Currency; notes: string | null; holder_passenger_id: string;
   trips: { id: string; name: string; departure_date: string };
-  reservation_passengers: { passengers: { id: string; first_name: string; last_name: string; dni: string } }[];
+  reservation_passengers: { passengers: { id: string; first_name: string; last_name: string; dni: string; phone: string | null; passenger_documents: { doc_type: DocType; status: DocStatus; expires_on: string | null; created_at: string }[] } }[];
 };
 
 export default async function ReservationPage({ params, searchParams }: {
@@ -29,7 +33,7 @@ export default async function ReservationPage({ params, searchParams }: {
   const supabase = await createClient();
   const [reservation, balance, payments, team] = await Promise.all([
     supabase.from("reservations")
-      .select("id, number, status, total_price, currency, notes, holder_passenger_id, trips(id, name, departure_date), reservation_passengers(passengers(id, first_name, last_name, dni))")
+      .select("id, number, status, total_price, currency, notes, holder_passenger_id, trips(id, name, departure_date), reservation_passengers(passengers(id, first_name, last_name, dni, phone, passenger_documents(doc_type, status, expires_on, created_at)))")
       .eq("id", id.data).maybeSingle<Reservation>(),
     supabase.from("reservation_balances").select("paid, balance").eq("reservation_id", id.data).maybeSingle(),
     supabase.from("payments").select("id, amount, kind, method, paid_on, receipt_number, voided_at, void_reason, created_by")
@@ -39,10 +43,34 @@ export default async function ReservationPage({ params, searchParams }: {
   if (reservation.error || balance.error || payments.error || team?.error) throw new Error("No se pudo leer la reserva.");
   const r = reservation.data;
   if (!r || !balance.data) notFound();
+  const [plan, rooms] = await Promise.all([
+    supabase.from("installment_status").select("number, due_date, amount, paid").eq("reservation_id", id.data).order("number"),
+    supabase.from("room_assignments").select("passenger_id").eq("trip_id", r.trips.id),
+  ]);
+  if (plan.error || rooms.error) throw new Error("No se pudo leer la reserva.");
   const names = new Map(team?.data?.map((u) => [u.id, u.full_name]));
   const cancelled = r.status === "cancelled";
   const owes = Number(balance.data.balance) > 0 && !cancelled;
   const created = (await searchParams).alta === "1";
+  const today = todayInArgentina();
+  const people = r.reservation_passengers.map((x) => x.passengers);
+  const holder = people.find((p) => p.id === r.holder_passenger_id);
+  const documented = people.filter((p) => passengerStatus(p.passenger_documents, today) === "complete").length;
+  const roomed = people.filter((p) => rooms.data.some((a) => a.passenger_id === p.id)).length;
+  const next = plan.data.find((c) => !c.paid);
+  const overdue = plan.data.filter((c) => !c.paid && c.due_date < today).length;
+  const missingDocs = people.find((p) => passengerStatus(p.passenger_documents, today) !== "complete");
+  const steps = [
+    { label: "Seña", detail: Number(balance.data.paid) > 0 ? "Recibida" : "Todavía sin pagos", done: Number(balance.data.paid) > 0, href: "#pago", action: "Registrar" },
+    { label: "Documentación", detail: `${documented} de ${people.length} pasajeros en regla`, done: documented === people.length, href: missingDocs ? `/panel/pasajeros/${missingDocs.id}` : undefined, action: "Cargar" },
+    { label: "Forma de pago", detail: !owes ? "Saldo cancelado" : next ? `Próxima cuota ${formatDate(next.due_date)}${overdue ? ` · ${overdue} vencida${overdue > 1 ? "s" : ""}` : ""}` : "Sin plan de cuotas", done: !owes || (plan.data.length > 0 && overdue === 0), href: "#cuotas", action: "Ver cuotas" },
+    { label: "Habitación", detail: `${roomed} de ${people.length} asignados (la arma un socio)`, done: roomed === people.length, href: `/panel/salidas/${r.trips.id}/habitaciones`, action: "Ver" },
+  ];
+  const phone = toWhatsApp(holder?.phone);
+  const message = `Hola ${holder?.first_name ?? ""}, te escribimos de New Travel por tu reserva N.º ${r.number} (${r.trips.name}, sale el ${formatDate(r.trips.departure_date)}).`
+    + (owes ? ` Saldo pendiente: ${formatMoney(balance.data.balance, r.currency)}.` : " Tu saldo está al día.")
+    + (next ? ` Próxima cuota: ${formatMoney(next.amount, r.currency)} con vencimiento ${formatDate(next.due_date)}.` : "")
+    + (documented < people.length ? " Nos falta completar la documentación." : "");
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -62,6 +90,16 @@ export default async function ReservationPage({ params, searchParams }: {
       </dl>
       {cancelled && Number(balance.data.paid) > 0 && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Reserva cancelada con dinero cobrado. La devolución se resuelve fuera del sistema.</p>
+      )}
+
+      {!cancelled && (
+        <>
+          <ReservationSteps steps={steps} />
+          <div className="flex flex-wrap items-center gap-3">
+            {phone ? <a className="btn" target="_blank" rel="noopener" href={whatsappLink(phone, message)}>Enviar recordatorio por WhatsApp</a>
+              : <p className="text-sm text-slate-500">Para enviar recordatorios, cargá el teléfono del titular (con código de área).</p>}
+          </div>
+        </>
       )}
 
       <section className="card">
@@ -121,6 +159,7 @@ export default async function ReservationPage({ params, searchParams }: {
       </section>
 
       {owes && (
+        <div id="pago" className="scroll-mt-4">
         <ActionForm action={registerPayment} className="card grid gap-4 sm:grid-cols-2">
           <h2 className="col-span-full font-semibold">Registrar pago</h2>
           <input type="hidden" name="id" value={r.id} />
@@ -131,6 +170,32 @@ export default async function ReservationPage({ params, searchParams }: {
           <Field name="notes" label="Observaciones" wide />
           <div className="col-span-full"><SubmitButton>Registrar pago</SubmitButton></div>
         </ActionForm>
+        </div>
+      )}
+
+      {!cancelled && (owes || plan.data.length > 0) && (
+        <section id="cuotas" className="card scroll-mt-4" aria-label="Plan de cuotas">
+          <h2 className="font-semibold">Plan de cuotas</h2>
+          {plan.data.length > 0 && (
+            <ul className="mt-2 divide-y divide-slate-100 text-sm">
+              {plan.data.map((c) => (
+                <li key={c.number} className="flex flex-wrap justify-between gap-2 py-2">
+                  <span>Cuota {c.number} · vence {formatDate(c.due_date)}</span>
+                  <span className="flex items-center gap-3"><strong className="tabular-nums">{formatMoney(c.amount, r.currency)}</strong>
+                    <Badge tone={c.paid ? "green" : c.due_date < today ? "red" : "slate"}>{c.paid ? "Pagada" : c.due_date < today ? "Vencida" : "Pendiente"}</Badge></span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {owes && (
+            <ActionForm action={setPaymentPlan} className="mt-3 grid gap-3 sm:grid-cols-3">
+              <input type="hidden" name="id" value={r.id} />
+              <Field unique name="count" label="Cantidad de cuotas" type="number" min={1} max={24} value={plan.data.length || 3} required />
+              <Field unique name="first" label="Primer vencimiento" type="date" min={today} value={today} required />
+              <div className="flex items-end"><SubmitButton className="btn-ghost">{plan.data.length ? "Rehacer plan" : "Armar plan"}</SubmitButton></div>
+            </ActionForm>
+          )}
+        </section>
       )}
 
       {isAdmin && !cancelled && (

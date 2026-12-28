@@ -63,7 +63,12 @@ export default async function PassengerPage({ params, searchParams }: {
         <h1 className="text-2xl font-semibold">{p.last_name}, {p.first_name}</h1>
         <p className="text-sm text-slate-500">DNI {p.dni}{p.archived_at ? " · Archivado" : ""}</p>
       </header>
-      {created && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">Pasajero registrado.</p>}
+      {created && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
+          <p>Pasajero registrado.</p>
+          <Link className="btn !py-1.5" href={`/panel/reservas/nueva?pasajero=${p.id}`}>Siguiente: hacer su reserva</Link>
+        </div>
+      )}
 
       <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-3">

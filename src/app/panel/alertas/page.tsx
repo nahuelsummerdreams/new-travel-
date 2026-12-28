@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { formatDate, todayInArgentina } from "@/lib/format";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Alertas" };
 
 const groups: Record<string, string> = {
-  salida: "Salidas en los próximos 7 días", saldo: "Saldos de salidas próximas", pendiente: "Reservas sin seña",
+  cuota: "Cuotas vencidas", salida: "Salidas en los próximos 7 días", saldo: "Saldos de salidas próximas", pendiente: "Reservas sin seña",
   documentos: "Documentación", habitaciones: "Habitaciones", transporte: "Transporte", nueva: "Reservas de hoy", pago: "Pagos de hoy",
 };
 
@@ -15,7 +16,13 @@ export default async function Alerts() {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("alerts");
   if (error) throw new Error("No se pudieron calcular las alertas.");
-  const items = data as { kind: string; title: string; detail: string; href: string }[];
+  const late = await supabase.from("installment_status").select("reservation_id, reservation_number, number, due_date")
+    .eq("paid", false).lt("due_date", todayInArgentina()).neq("reservation_status", "cancelled").order("due_date").limit(200);
+  if (late.error) throw new Error("No se pudieron leer las cuotas.");
+  const items = [
+    ...late.data.map((c) => ({ kind: "cuota", title: `Cuota vencida: reserva N.º ${c.reservation_number}`, detail: `Cuota ${c.number} · venció ${formatDate(c.due_date)}`, href: `/panel/reservas/${c.reservation_id}` })),
+    ...(data as { kind: string; title: string; detail: string; href: string }[]),
+  ];
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-semibold">Alertas</h1>
