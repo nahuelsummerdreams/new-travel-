@@ -1,0 +1,13 @@
+# Plan por fases
+
+Una fase se cierra cuando sus funciones principales están probadas.
+
+- [ ] **1. Fundamentos** — Next.js, Supabase, identidad provisional, ingreso, usuarios, roles, base con RLS.
+      Probado contra Supabase local. *Falta:* alta del primer socio, variables en Vercel y prueba en la nube.
+- [ ] **2. Operaciones** — pasajeros, paquetes, salidas, reservas, pagos y comprobante.
+- [ ] **3. Planificación** — calendario (mes, semana, día, año), cronogramas, habitaciones, documentación.
+- [ ] **4. Reportes** — listados, versión definitiva de salida, Excel, PDF, impresión, gráficos, auditoría.
+- [ ] **5. Web pública** — inicio, destinos, paquetes, próximas salidas, ofertas, nosotros, contacto, WhatsApp.
+- [ ] **6. Testing integral** — seguridad, permisos, flujos completos, responsive.
+
+El esquema ya cubre las fases 2 a 5; faltan sus pantallas.

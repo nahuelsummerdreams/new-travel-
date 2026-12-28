@@ -1,0 +1,14 @@
+export type Role = "admin" | "receptionist";
+
+export const roleLabel: Record<Role, string> = { admin: "Socio", receptionist: "Recepción" };
+
+export type NavItem = { href: string; label: string; adminOnly?: boolean };
+
+// Se agrega una entrada solo cuando el módulo funciona: sin enlaces muertos.
+export const navigation: NavItem[] = [
+  { href: "/panel", label: "Inicio" },
+  { href: "/panel/usuarios", label: "Usuarios", adminOnly: true },
+  { href: "/panel/cuenta", label: "Mi cuenta" },
+];
+
+export const navigationFor = (role: Role) => navigation.filter((i) => !i.adminOnly || role === "admin");

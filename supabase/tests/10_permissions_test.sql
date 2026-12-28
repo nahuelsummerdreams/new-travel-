@@ -1,0 +1,99 @@
+\set ON_ERROR_STOP on
+insert into auth.users (id) values
+ ('00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-00000000000b'),
+ ('00000000-0000-0000-0000-00000000000c'),('00000000-0000-0000-0000-00000000000d');
+insert into public.organizations (id,name,slug) values ('99999999-9999-9999-9999-999999999999','Otra','otra');
+insert into public.profiles (id,organization_id,full_name,email,role)
+  select '00000000-0000-0000-0000-00000000000a', id,'Socio','a@x.test','admin' from public.organizations where slug='new-travel';
+insert into public.profiles (id,organization_id,full_name,email,role)
+  select '00000000-0000-0000-0000-00000000000b', id,'Recep','b@x.test','receptionist' from public.organizations where slug='new-travel';
+insert into public.profiles (id,organization_id,full_name,email,role) values
+ ('00000000-0000-0000-0000-00000000000c','99999999-9999-9999-9999-999999999999','Ajeno','c@x.test','admin');
+-- d = usuario autenticado sin perfil
+
+create schema t; grant usage on schema t to anon, authenticated;
+create function t.ok(cond boolean, msg text) returns void language plpgsql as
+ $$ begin if cond is not true then raise exception 'FALLÓ: %', msg; end if; raise notice 'ok - %', msg; end $$;
+create function t.denied(q text, msg text) returns void language plpgsql as $$
+declare n int;
+begin
+  begin execute q; get diagnostics n = row_count; exception when others then raise notice 'ok - % (%)', msg, sqlerrm; return; end;
+  if n > 0 then raise exception 'FALLÓ: % se permitió', msg; end if;
+  raise notice 'ok - % (0 filas)', msg;
+end $$;
+
+-- Socio
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into destinations (id,organization_id,name) values ('10000000-0000-0000-0000-000000000001', private.current_org(),'Brasil');
+insert into packages (id,organization_id,destination_id,name,status,published,reference_price)
+ values ('20000000-0000-0000-0000-000000000001', private.current_org(),'10000000-0000-0000-0000-000000000001','Brasil','active',true,1200000);
+insert into trips (id,organization_id,package_id,name,departure_date,return_date,capacity,price_per_passenger,status,published)
+ values ('30000000-0000-0000-0000-000000000001', private.current_org(),'20000000-0000-0000-0000-000000000001','Brasil Enero',current_date+10,current_date+17,2,1200000,'confirmed',true);
+
+-- Recepción
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into passengers (id,organization_id,first_name,last_name,dni) values
+ ('40000000-0000-0000-0000-000000000001', private.current_org(),'Juan','Pérez','30.111.222'),
+ ('40000000-0000-0000-0000-000000000002', private.current_org(),'Ana','Pérez','31111222'),
+ ('40000000-0000-0000-0000-000000000003', private.current_org(),'Luis','Gómez','32111222');
+select t.ok((select dni from passengers where first_name='Juan')='30111222','DNI normalizado');
+select t.denied($q$insert into passengers (organization_id,first_name,last_name,dni) values (private.current_org(),'X','Y','30111222')$q$,'DNI duplicado');
+update passengers set phone='11 5555' where first_name='Juan';
+select t.ok((select phone from passengers where first_name='Juan')='11 5555','recepción edita teléfono');
+select t.denied($q$update passengers set first_name='Otro'$q$,'recepción no cambia nombre');
+select t.denied($q$update passengers set last_name='Otro'$q$,'recepción no cambia apellido');
+select t.denied($q$delete from passengers$q$,'recepción no elimina pasajeros');
+select t.denied($q$update trips set price_per_passenger=1$q$,'recepción no cambia precios');
+select t.denied($q$update packages set published=false$q$,'recepción no publica');
+select t.denied($q$update profiles set role='admin'$q$,'recepción no se autoasigna rol');
+select t.ok((select count(*) from users_activity)=0,'recepción no ve auditoría');
+select t.denied($q$delete from users_activity$q$,'recepción no toca auditoría');
+select t.denied($q$select create_reservation('30000000-0000-0000-0000-000000000001', array['40000000-0000-0000-0000-000000000001']::uuid[], '40000000-0000-0000-0000-000000000001', 10)$q$,'recepción no altera precio de reserva');
+select create_reservation('30000000-0000-0000-0000-000000000001',
+ array['40000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000002']::uuid[],'40000000-0000-0000-0000-000000000001') as rid \gset
+select t.denied($q$select create_reservation('30000000-0000-0000-0000-000000000001', array['40000000-0000-0000-0000-000000000003']::uuid[], '40000000-0000-0000-0000-000000000003')$q$,'sin sobreventa de cupos');
+select register_payment(:'rid', 200000, 'cash', 'deposit') as p1 \gset
+select register_payment(:'rid', 300000, 'transfer');
+select register_payment(:'rid', 200000, 'card');
+select t.ok((select balance from reservation_balances where reservation_id=:'rid')=1700000,'saldo = 2.400.000 - 700.000');
+select t.ok((select status from reservations where id=:'rid')='reserved','el primer pago pasa a Reservada');
+select t.denied(format('select register_payment(%L, 9999999, ''cash'')', :'rid'),'no se cobra más que el saldo');
+select t.denied($q$delete from payments$q$,'recepción no elimina pagos');
+select t.denied($q$update payments set amount=1$q$,'recepción no edita pagos');
+select t.denied(format('select void_payment(%L, ''x'')', :'p1'),'recepción no anula pagos');
+
+-- Socio anula
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select void_payment(:'p1','cargado por error');
+select t.ok((select balance from reservation_balances where reservation_id=:'rid')=1900000,'anulación recalcula saldo');
+select t.ok((select count(*) from payments)=3,'el pago anulado se conserva');
+update passengers set first_name='Juan Carlos' where id='40000000-0000-0000-0000-000000000001';
+select t.ok((select count(*) from users_activity where table_name='passengers' and action='update' and old_values->>'first_name'='Juan')>=1,'auditoría guarda valor anterior');
+select t.denied($q$delete from users_activity$q$,'ni el socio borra auditoría');
+insert into rooms (id,organization_id,trip_id,room_number,capacity) values ('50000000-0000-0000-0000-000000000001', private.current_org(),'30000000-0000-0000-0000-000000000001','101',1);
+insert into room_assignments values (private.current_org(),'30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001');
+select t.denied($q$insert into room_assignments values (private.current_org(),'30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000002')$q$,'habitación no supera capacidad');
+select t.denied($q$update trips set capacity=1$q$,'capacidad no menor a ocupados');
+
+select t.ok((dashboard_stats()->'money'->0->>'pending')::numeric=1900000,'dashboard del socio calcula pendiente');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.ok(dashboard_stats()->>'money' is null,'recepción no recibe totales financieros');
+select t.denied($q$select add_team_member('00000000-0000-0000-0000-00000000000d','X','admin')$q$,'recepción no crea usuarios');
+
+-- Otra agencia
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select t.ok((select count(*) from passengers)+(select count(*) from trips)+(select count(*) from payments)=0,'aislamiento entre agencias');
+select t.denied(format('select register_payment(%L, 1, ''cash'')', :'rid'),'otra agencia no cobra reservas ajenas');
+select t.denied($q$insert into packages (organization_id,destination_id,name) values (private.current_org(),'10000000-0000-0000-0000-000000000001','x')$q$,'no se referencian datos de otra agencia');
+
+-- Sin perfil
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select t.ok((select count(*) from passengers)+(select count(*) from organizations)=0,'sin perfil no ve nada');
+
+-- Anónimo
+set role anon; set request.jwt.claim.sub = '';
+select t.denied($q$select * from passengers$q$,'anónimo sin acceso a pasajeros');
+select t.denied($q$select * from trips$q$,'anónimo sin acceso a tablas de viajes');
+select t.ok((select count(*) from public_packages('new-travel'))=1,'web pública lista paquetes publicados');
+select t.ok((select sold_out from public_trips('new-travel')),'web pública marca salida agotada');
+reset role;
