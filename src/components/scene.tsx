@@ -52,19 +52,3 @@ const art: Record<Kind, React.ReactNode> = {
 export function Scene({ destination, className = "" }: { destination: string; className?: string }) {
   return <svg aria-hidden viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" className={className}>{art[sceneFor(destination)]}</svg>;
 }
-
-/** Composición panorámica para la portada mientras no haya una foto destacada. */
-export function HeroScene({ className = "" }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className={className}>
-      <rect width="1600" height="900" fill="#ffc37d" /><rect width="1600" height="300" fill="#f9874a" opacity=".55" />
-      <circle cx="1210" cy="330" r="120" fill="#fff1cf" />
-      <path d="M760 520 C900 390 1010 420 1120 520Z" fill="#2c6b46" /><path d="M1240 520 C1370 410 1490 430 1600 470 V520Z" fill="#14503a" />
-      <rect y="518" width="1600" height="382" fill="#0f7f93" />
-      <path d="M0 610 q100 -22 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 V640 H0Z" fill="#3fb6bd" opacity=".7" />
-      <path d="M0 760 C330 690 760 840 1600 690 V900 H0Z" fill="#f3d49b" />
-      <path d="M1420 830 C1440 690 1420 580 1460 455" stroke="#5a3b1c" strokeWidth="18" fill="none" strokeLinecap="round" />
-      <g fill="#0d5a14"><path d="M1460 455 C1390 400 1315 420 1285 485 C1345 450 1400 455 1460 455Z" /><path d="M1460 455 C1455 370 1405 335 1340 350 C1405 362 1438 405 1460 455Z" /><path d="M1460 455 C1502 375 1565 368 1618 402 C1550 400 1500 420 1460 455Z" /><path d="M1460 455 C1535 438 1590 478 1605 540 C1565 490 1515 466 1460 455Z" /></g>
-    </svg>
-  );
-}
