@@ -17,7 +17,7 @@ Navegador ── Next.js 16 (App Router, Vercel) ── Supabase (Auth · Postgr
 ```
 src/app/login        ingreso
 src/app/panel        sistema interno (una carpeta por módulo)
-src/app/(web)        web pública (Fase 5)
+src/app/(web)        web pública (solo funciones public_*)
 src/components       interfaz compartida
 src/lib              sesión, roles, formato, clientes Supabase
 src/proxy.ts         refresco de sesión y protección de /panel
@@ -38,6 +38,7 @@ supabase/tests       pruebas de permisos
 | Habitaciones, Documentación | ✓ | ✓ (consulta) | 3 |
 | Listados (dentro de cada salida) | ✓ | ✓ (sin financiero) | 4 |
 | Reportes, Auditoría | ✓ | | 4 |
+| Sitio web (configuración) | ✓ | | 5 |
 
 Un módulo aparece en el menú recién cuando funciona.
 

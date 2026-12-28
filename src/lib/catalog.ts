@@ -37,7 +37,7 @@ export const packageSchema = z.object({
   reference_price: z.union([z.literal("").transform(() => null), amount("Precio de referencia inválido.")]),
   currency,
   status: z.enum(["draft", "active", "archived"]),
-  published: checkbox, featured: checkbox,
+  published: checkbox, featured: checkbox, is_offer: checkbox,
 }).refine((p) => !p.published || p.status === "active", "Solo un paquete Activo puede publicarse.");
 
 export const tripSchema = z.object({

@@ -4,7 +4,7 @@ import { packageStatus } from "@/lib/catalog";
 export type Package = {
   id: string; name: string; description: string | null; transport: string | null; hotel: string | null; meal_plan: string | null;
   included: string[]; excluded: string[]; duration_days: number | null; reference_price: number | null; currency: "ARS" | "USD";
-  terms: string | null; notes: string | null; status: keyof typeof packageStatus; published: boolean; featured: boolean;
+  terms: string | null; notes: string | null; status: keyof typeof packageStatus; published: boolean; featured: boolean; is_offer: boolean; photo_paths: string[];
   destinations: { name: string };
 };
 
@@ -29,6 +29,7 @@ export function PackageFields({ value: p, destinations }: { value?: Package; des
       <div className="flex flex-col justify-end gap-2">
         <Check name="published" label="Publicar en la web" checked={p?.published} />
         <Check name="featured" label="Destacado" checked={p?.featured} />
+        <Check name="is_offer" label="Mostrar en Ofertas" checked={p?.is_offer} />
       </div>
     </>
   );

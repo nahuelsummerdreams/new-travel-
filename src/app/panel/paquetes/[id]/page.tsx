@@ -6,6 +6,7 @@ import { DeleteForm } from "@/components/delete-form";
 import { Badge } from "@/components/fields";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { PackageFields, type Package } from "@/components/package-fields";
+import { PhotoManager } from "@/components/photo-manager";
 import { requireProfile } from "@/lib/auth";
 import { tripStatus, type TripStatus } from "@/lib/catalog";
 import { formatDate } from "@/lib/format";
@@ -64,6 +65,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
         </fieldset>
         {isAdmin && <div className="col-span-full"><SubmitButton>Guardar cambios</SubmitButton></div>}
       </ActionForm>
+      {isAdmin && <PhotoManager packageId={p.id} paths={p.photo_paths} />}
       {isAdmin && <DeleteForm id={p.id} label="Eliminar paquete" action={deletePackage} />}
     </div>
   );

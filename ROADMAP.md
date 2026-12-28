@@ -9,7 +9,8 @@ Una fase se cierra cuando sus funciones principales están probadas.
       *Falta:* agregar o quitar pasajeros de una reserva ya creada y registrar devoluciones.
 - [x] **3. Planificación** — calendario (mes, semana, día, año), cronogramas, habitaciones, documentación. Probada en local.
 - [x] **4. Reportes** — listados, versión definitiva de salida, Excel, PDF, impresión, gráficos, auditoría. Probada en local.
-- [ ] **5. Web pública** — inicio, destinos, paquetes, próximas salidas, ofertas, nosotros, contacto, WhatsApp.
+- [x] **5. Web pública** — inicio, destinos, paquetes, próximas salidas, ofertas, nosotros, contacto, WhatsApp, fotos.
+      Probada en local. *Falta:* número, textos y fotos reales.
 - [ ] **6. Testing integral** — seguridad, permisos, flujos completos, responsive.
 
 El esquema ya cubre las fases 2 a 5; faltan sus pantallas.

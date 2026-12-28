@@ -48,7 +48,7 @@ export async function duplicatePackage(_: FormState, data: FormData): Promise<Fo
   if (!source) return { error: "Paquete inexistente." };
   const { id: _id, created_at: _c, updated_at: _u, ...copy } = source;
   const { data: row, error } = await supabase.from("packages")
-    .insert({ ...copy, name: `${source.name} (copia)`, status: "draft", published: false, featured: false }).select("id").single();
+    .insert({ ...copy, name: `${source.name} (copia)`, status: "draft", published: false, featured: false, is_offer: false }).select("id").single();
   if (error) return { error: "No se pudo duplicar." };
   revalidatePath("/panel", "layout");
   redirect(`/panel/paquetes/${row.id}`);

@@ -1,0 +1,97 @@
+import Link from "next/link";
+import { formatDate, formatMoney } from "@/lib/format";
+import type { PublicPackage, PublicTrip } from "@/lib/public-data";
+import { photoUrl, whatsappLink } from "@/lib/site";
+
+export function WhatsAppButton({ number, message, label = "Consultar por WhatsApp", className = "" }: {
+  number: string | null; message: string; label?: string; className?: string;
+}) {
+  if (!number) return <Link href="/contacto" className={`btn-web ${className}`}>Contacto</Link>;
+  return <a className={`btn-web ${className}`} href={whatsappLink(number, message)} target="_blank" rel="noopener">{label}</a>;
+}
+
+export function Photo({ path, alt, className }: { path?: string; alt: string; className: string }) {
+  // Sin foto cargada se muestra un degradado de marca, nunca una imagen de archivo que no sea del destino.
+  return path
+    // eslint-disable-next-line @next/next/no-img-element
+    ? <img src={photoUrl(path)} alt={alt} loading="lazy" className={`object-cover ${className}`} />
+    : <div aria-hidden className={`bg-gradient-to-br from-brand-900 via-brand-500 to-accent ${className}`} />;
+}
+
+export function PackageCard({ p, next, number }: { p: PublicPackage; next?: PublicTrip; number: string | null }) {
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
+      <Link href={`/paquetes/${p.id}`} className="relative block aspect-[4/5] overflow-hidden">
+        <Photo path={p.photo_paths[0]} alt={`${p.destination}: ${p.name}`} className="h-full w-full transition duration-500 group-hover:scale-105" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+        {p.is_offer && <span className="absolute top-4 left-4 rounded-full bg-accent px-3 py-1 text-xs font-bold text-brand-900 uppercase">Oferta</span>}
+        <div className="absolute right-5 bottom-5 left-5 text-white">
+          <h3 className="text-3xl font-bold tracking-tight">{p.destination}</h3>
+          <p className="text-sm text-white/85">{p.name}{p.duration_days ? ` · ${p.duration_days} días` : ""}</p>
+        </div>
+      </Link>
+      <div className="flex flex-1 flex-col gap-3 p-5 text-sm">
+        {next && <p><span className="text-slate-500">Próxima salida</span> <strong>{formatDate(next.departure_date)}</strong></p>}
+        {p.hotel && <p className="text-slate-600">{p.hotel}</p>}
+        {p.included.length > 0 && <p className="text-slate-600">Incluye {p.included.slice(0, 3).join(", ").toLowerCase()}{p.included.length > 3 ? " y más" : ""}.</p>}
+        <p className="mt-auto pt-2">{p.reference_price == null ? <span className="font-semibold">Precio a consultar</span> : (
+          <><span className="text-slate-500">Desde</span> <span className="text-xl font-bold">{formatMoney(p.reference_price, p.currency)}</span> <span className="text-slate-500">{p.currency} por persona</span></>
+        )}</p>
+        <WhatsAppButton number={number} message={`Hola New Travel, quiero consultar por el paquete “${p.name}” (${p.destination}).`} className="w-full" />
+      </div>
+    </article>
+  );
+}
+
+export function PackageGrid({ packages, trips, number, empty }: { packages: PublicPackage[]; trips: PublicTrip[]; number: string | null; empty: string }) {
+  if (packages.length === 0) return <p className="rounded-2xl bg-white p-6 text-slate-600">{empty}</p>;
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {packages.map((p) => <PackageCard key={p.id} p={p} number={number} next={trips.find((t) => t.package_id === p.id && !t.sold_out)} />)}
+    </div>
+  );
+}
+
+export function TripList({ trips, packages, number }: { trips: PublicTrip[]; packages: PublicPackage[]; number: string | null }) {
+  const byId = new Map(packages.map((p) => [p.id, p]));
+  if (trips.length === 0) return <p className="rounded-2xl bg-white p-6 text-slate-600">Estamos preparando las próximas fechas.</p>;
+  return (
+    <ul className="divide-y divide-slate-100 rounded-3xl bg-white px-5 shadow-sm ring-1 ring-black/5">
+      {trips.map((t) => {
+        const p = byId.get(t.package_id);
+        return (
+          <li key={t.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-5">
+            <p className="w-20 text-center leading-tight">
+              <span className="block text-3xl font-bold tabular-nums">{t.departure_date.slice(8)}</span>
+              <span className="text-xs font-semibold text-accent uppercase">{formatDate(t.departure_date).split(" ").slice(2).join(" ").replace("de ", "")}</span>
+            </p>
+            <div className="min-w-48 flex-1">
+              <p className="font-semibold"><Link className="hover:underline" href={`/paquetes/${t.package_id}`}>{p?.destination ?? t.name}</Link></p>
+              <p className="text-sm text-slate-500">{t.name} · vuelve el {formatDate(t.return_date)}{t.hotel ? ` · ${t.hotel}` : ""}</p>
+              <p className="mt-1 flex flex-wrap gap-2 text-xs font-semibold">
+                {t.confirmed && <span className="rounded-full bg-brand-100 px-2 py-0.5 text-brand-900">Salida confirmada</span>}
+                {t.few_left && <span className="rounded-full bg-orange-100 px-2 py-0.5 text-orange-900">Últimos lugares</span>}
+                {t.sold_out && <span className="rounded-full bg-slate-200 px-2 py-0.5">Completo</span>}
+              </p>
+            </div>
+            <p className="text-right"><span className="text-lg font-bold">{formatMoney(t.price_per_passenger, t.currency)}</span><span className="block text-xs text-slate-500">{t.currency} por persona</span></p>
+            <WhatsAppButton number={number} label={t.sold_out ? "Lista de espera" : "Consultar"}
+              message={`Hola New Travel, quiero consultar por la salida “${t.name}” del ${formatDate(t.departure_date)}.`} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function Section({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-14">
+      <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
+      {intro && <p className="mt-2 max-w-xl text-slate-600">{intro}</p>}
+      <div className="mt-8">{children}</div>
+    </section>
+  );
+}
+
+export const priceNote = "Precios por persona en la moneda indicada, sujetos a disponibilidad y a las condiciones de cada paquete. La reserva se confirma con la agencia.";
