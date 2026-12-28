@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, UserCircle, Users, type LucideIcon } from "lucide-react";
+import { Contact, LayoutDashboard, UserCircle, Users, type LucideIcon } from "lucide-react";
 import type { NavItem } from "@/lib/roles";
 
 const icons: Record<string, LucideIcon> = {
   "/panel": LayoutDashboard,
+  "/panel/pasajeros": Contact,
   "/panel/usuarios": Users,
   "/panel/cuenta": UserCircle,
 };
@@ -17,7 +18,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
     <nav aria-label="Principal" className="flex gap-1 overflow-x-auto lg:flex-col">
       {items.map(({ href, label }) => {
         const Icon = icons[href];
-        const active = path === href;
+        const active = href === "/panel" ? path === href : path.startsWith(href);
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}
             className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${active ? "bg-white/15 text-white shadow-[inset_3px_0_0_var(--color-accent)]" : "text-brand-100 hover:bg-white/10"}`}>

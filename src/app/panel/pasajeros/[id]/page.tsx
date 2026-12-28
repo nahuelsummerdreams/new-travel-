@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { ActionForm, SubmitButton } from "@/components/form";
+import { PassengerFields, type Passenger } from "@/components/passenger-fields";
+import { requireProfile } from "@/lib/auth";
+import { formatDate, formatDateTime, formatMoney, type Currency } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+import { setArchived, updatePassenger } from "../actions";
+
+export const metadata: Metadata = { title: "Ficha del pasajero" };
+
+const statusLabel: Record<string, string> = {
+  pending: "Pendiente", reserved: "Reservada", confirmed: "Confirmada", cancelled: "Cancelada", finished: "Finalizada",
+};
+type Booking = {
+  reservation_id: string;
+  reservations: { status: string; trips: { name: string; departure_date: string } };
+};
+
+export default async function PassengerPage({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<{ alta?: string }>;
+}) {
+  const profile = await requireProfile();
+  const isAdmin = profile.role === "admin";
+  const id = z.uuid().safeParse((await params).id);
+  if (!id.success) notFound();
+
+  const supabase = await createClient();
+  const [passenger, bookings, activity] = await Promise.all([
+    supabase.from("passengers").select("*").eq("id", id.data).maybeSingle<Passenger>(),
+    supabase.from("reservation_passengers")
+      .select("reservation_id, reservations(status, trips(name, departure_date))").eq("passenger_id", id.data),
+    isAdmin ? supabase.from("users_activity").select("id, action, created_at, user_id")
+      .eq("table_name", "passengers").eq("record_id", id.data).order("created_at", { ascending: false }).limit(10) : null,
+  ]);
+  if (passenger.error || bookings.error || activity?.error) throw new Error("No se pudo leer la ficha.");
+  const p = passenger.data;
+  if (!p) notFound();
+
+  const list = (bookings.data ?? []) as unknown as Booking[];
+  const balances = list.length
+    ? await supabase.from("reservation_balances").select("reservation_id, currency, total_price, paid, balance")
+        .in("reservation_id", list.map((b) => b.reservation_id))
+    : null;
+  if (balances?.error) throw new Error("No se pudieron leer los saldos.");
+  const money = new Map(balances?.data?.map((b) => [b.reservation_id, b]));
+  const team = activity ? await supabase.from("profiles").select("id, full_name") : null;
+  const names = new Map(team?.data?.map((u) => [u.id, u.full_name]));
+  const created = (await searchParams).alta === "1";
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <Link className="text-sm text-brand-600 hover:underline" href="/panel/pasajeros">← Pasajeros</Link>
+      <header>
+        <h1 className="text-2xl font-semibold">{p.last_name}, {p.first_name}</h1>
+        <p className="text-sm text-slate-500">DNI {p.dni}{p.archived_at ? " · Archivado" : ""}</p>
+      </header>
+      {created && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">Pasajero registrado.</p>}
+
+      <section className="card">
+        <h2 className="font-semibold">Viajes y saldos</h2>
+        {list.length === 0 ? <p className="mt-2 text-sm text-slate-500">Sin reservas todavía.</p> : (
+          <ul className="mt-2 divide-y divide-slate-100">
+            {list.map((b) => {
+              const m = money.get(b.reservation_id);
+              return (
+                <li key={b.reservation_id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                  <span><span className="font-medium">{b.reservations.trips.name}</span>
+                    <span className="block text-slate-500">{formatDate(b.reservations.trips.departure_date)} · {statusLabel[b.reservations.status]}</span></span>
+                  {m && <span className="text-right tabular-nums">Saldo de la reserva: {formatMoney(m.balance, m.currency as Currency)}
+                    <span className="block text-slate-500">Pagado {formatMoney(m.paid, m.currency as Currency)} de {formatMoney(m.total_price, m.currency as Currency)}</span></span>}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <ActionForm action={updatePassenger} className="card grid gap-6">
+        <input type="hidden" name="id" value={p.id} />
+        {!isAdmin && <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-600">Nombre, apellido y DNI solo puede corregirlos un socio.</p>}
+        <PassengerFields value={p} lockIdentity={!isAdmin} />
+        <div className="col-span-full"><SubmitButton>Guardar cambios</SubmitButton></div>
+      </ActionForm>
+
+      {isAdmin && (
+        <>
+          <section className="card">
+            <h2 className="font-semibold">Historial</h2>
+            <ul className="mt-2 divide-y divide-slate-100 text-sm">
+              {activity?.data?.map((a) => (
+                <li key={a.id} className="flex justify-between gap-3 py-2">
+                  <span>{a.action === "insert" ? "Alta" : "Cambio"} · {(a.user_id && names.get(a.user_id)) || "Sistema"}</span>
+                  <time className="text-slate-500" dateTime={a.created_at}>{formatDateTime(a.created_at)}</time>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <ActionForm action={setArchived} className="flex flex-wrap items-center gap-3">
+            <input type="hidden" name="id" value={p.id} />
+            <input type="hidden" name="archive" value={p.archived_at ? "0" : "1"} />
+            <SubmitButton className="btn-ghost">{p.archived_at ? "Restaurar pasajero" : "Archivar pasajero"}</SubmitButton>
+            {!p.archived_at && <span className="text-sm text-slate-500">Deja de ofrecerse para reservas; no se borra su historial.</span>}
+          </ActionForm>
+        </>
+      )}
+    </div>
+  );
+}
