@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { tripStatus, type TripStatus } from "@/lib/catalog";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatDateTime, formatMoney, todayInArgentina, type Currency } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -18,11 +20,6 @@ const tableLabel: Record<string, string> = {
   reservations: "reserva", reservation_passengers: "pasajero en reserva", payments: "pago", rooms: "habitación",
   room_assignments: "asignación de habitación", passenger_documents: "documento",
 };
-const tripStatus: Record<string, string> = {
-  draft: "Borrador", preparing: "En preparación", confirmed: "Confirmado", in_progress: "En curso",
-  finished: "Finalizado", cancelled: "Cancelado",
-};
-
 export default async function Dashboard() {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
@@ -88,8 +85,8 @@ export default async function Dashboard() {
             <ul className="mt-3 divide-y divide-slate-100">
               {upcoming.map((t) => (
                 <li key={t.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                  <div><p className="font-medium">{t.name}</p>
-                    <p className="text-slate-500">{formatDate(t.departure_date)} · {tripStatus[t.status]}</p></div>
+                  <div><Link className="font-medium text-brand-600 hover:underline" href={`/panel/salidas/${t.id}`}>{t.name}</Link>
+                    <p className="text-slate-500">{formatDate(t.departure_date)} · {tripStatus[t.status as TripStatus]}</p></div>
                   <p className="tabular-nums">{occupied.get(t.id) ?? 0}/{t.capacity}</p>
                 </li>
               ))}

@@ -8,6 +8,8 @@ export type NavItem = { href: string; label: string; adminOnly?: boolean };
 export const navigation: NavItem[] = [
   { href: "/panel", label: "Inicio" },
   { href: "/panel/pasajeros", label: "Pasajeros" },
+  { href: "/panel/paquetes", label: "Paquetes" },
+  { href: "/panel/salidas", label: "Salidas" },
   { href: "/panel/usuarios", label: "Usuarios", adminOnly: true },
   { href: "/panel/cuenta", label: "Mi cuenta" },
 ];

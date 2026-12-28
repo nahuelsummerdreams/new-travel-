@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Contact, LayoutDashboard, UserCircle, Users, type LucideIcon } from "lucide-react";
+import { Bus, Contact, LayoutDashboard, Package, UserCircle, Users, type LucideIcon } from "lucide-react";
 import type { NavItem } from "@/lib/roles";
 
 const icons: Record<string, LucideIcon> = {
   "/panel": LayoutDashboard,
   "/panel/pasajeros": Contact,
+  "/panel/paquetes": Package,
+  "/panel/salidas": Bus,
   "/panel/usuarios": Users,
   "/panel/cuenta": UserCircle,
 };

@@ -32,7 +32,8 @@ supabase/tests       pruebas de permisos
 | Usuarios | ✓ | | 1 |
 | Pasajeros | ✓ | ✓ (sin cambiar identidad) | 2 |
 | Mi cuenta | ✓ | ✓ | 1 |
-| Paquetes, Salidas, Reservas | ✓ | ✓ (limitado) | 2 |
+| Paquetes, Salidas | ✓ | ✓ (consulta) | 2 |
+| Reservas | ✓ | ✓ (limitado) | 2 |
 | Calendario, Habitaciones, Documentación | ✓ | ✓ (consulta) | 3 |
 | Reportes, Auditoría | ✓ | listados | 4 |
 
