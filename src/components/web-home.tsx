@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { Scene } from "@/components/scene";
+import Image from "next/image";
+import { photoFor } from "@/lib/destinations";
 import { WhatsAppButton } from "@/components/web";
 
 export function TripSearch({ destinations, months, destino = "", mes = "" }: {
@@ -50,7 +50,7 @@ export function Worries() {
         <h2 className="max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">Las dudas, antes de la valija.</h2>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {worries.map(([q, a]) => (
-            <li key={q} className="rounded-3xl bg-white/10 p-5"><p className="text-lg font-bold text-accent">{q}</p><p className="mt-2 text-sm text-brand-100">{a}</p></li>
+            <li key={q} className="reveal rounded-3xl bg-white/10 p-5 transition-colors hover:bg-white/15"><p className="text-lg font-bold text-accent">{q}</p><p className="mt-2 text-sm text-brand-100">{a}</p></li>
           ))}
         </ul>
       </div>
@@ -62,7 +62,7 @@ export function Steps() {
   return (
     <ol className="grid gap-4 md:grid-cols-3">
       {steps.map(([title, text], i) => (
-        <li key={title} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+        <li key={title} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
           <span className="text-4xl font-extrabold text-accent">{i + 1}</span>
           <h3 className="mt-2 text-xl font-bold">{title}</h3><p className="mt-1 text-slate-600">{text}</p>
         </li>
@@ -84,24 +84,50 @@ export function Faq() {
   );
 }
 
-/** Se ven solo mientras no haya paquetes publicados. Sin precios ni fechas: no son ofertas. */
+/** Se ve solo mientras no haya paquetes publicados. Sin precios ni fechas: es una invitación a consultar. */
 export function Examples({ number }: { number: string | null }) {
-  const examples = [["Florianópolis", "Playas y grupo"], ["Bariloche", "Nieve y montaña"], ["Carlos Paz", "Sierras cerca de casa"], ["San Bernardo", "La costa de siempre"], ["Camboriú", "Verano en Brasil"]];
+  const cards = [
+    ["Florianópolis", "Mar turquesa y días para no mirar el reloj."], ["Camboriú", "Playa de día, ciudad de noche."],
+    ["Bariloche", "Lagos, bosque y montaña."], ["Carlos Paz", "Sierras y agua cerca de casa."], ["San Bernardo", "La costa de siempre."],
+  ];
   return (
-    <div>
-      <p className="mb-5 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-semibold text-orange-900">Destinos de ejemplo: todavía no hay paquetes publicados</p>
-      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        {examples.map(([name, hook]) => (
-          <li key={name} className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-3xl p-4 text-white">
-            <Scene destination={name} className="absolute inset-0 -z-20 h-full w-full" />
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {cards.map(([name, hook], i) => {
+        const photo = photoFor(name)!;
+        return (
+          <article key={name} className={`group relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-3xl p-5 text-white ${i === 0 ? "sm:col-span-2" : ""}`}>
+            <Image src={photo.src} alt={photo.place} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="-z-20 object-cover transition duration-700 group-hover:scale-105" />
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-            <span className="mb-auto w-fit rounded-full bg-black/45 px-2 py-0.5 text-xs font-semibold uppercase">Ejemplo</span>
-            <p className="text-xl font-bold">{name}</p><p className="text-sm text-white/80">{hook}</p>
-            <WhatsAppButton number={number} label="Consultar" message={`Hola New Travel, quiero saber si tienen viajes a ${name}.`} className="mt-3 !py-1.5" />
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 text-sm text-slate-500">¿Buscás otro lugar? <Link className="font-semibold text-brand-600 underline" href="/contacto">Escribinos</Link>.</p>
+            <h3 className="text-3xl font-bold tracking-tight">{name}</h3>
+            <p className="text-white/85">{hook}</p>
+            <WhatsAppButton number={number} label="Consultar fechas" message={`Hola New Travel, quiero saber las próximas fechas a ${name}.`} className="mt-3 w-fit !py-2" />
+            {photo.license && <p className="mt-2 text-[11px] text-white/60">Foto: {photo.author} · {photo.place}</p>}
+          </article>
+        );
+      })}
+      <div className="flex flex-col justify-center rounded-3xl bg-brand-900 p-6 text-white sm:col-span-2 lg:col-span-3">
+        <h3 className="text-2xl font-bold">¿Pensabas en otro lugar?</h3>
+        <p className="mt-2 text-brand-100">Contanos a dónde querés ir y con quién.</p>
+        <WhatsAppButton number={number} label="Contar mi idea" message="Hola New Travel, quiero viajar a otro destino. Les cuento:" className="mt-4 w-fit" />
+      </div>
     </div>
+  );
+}
+
+const services = [
+  ["Viajes grupales", "Salidas con fecha, cupo y coordinación para viajar acompañado."],
+  ["Paquetes turísticos", "Transporte, alojamiento y servicios detallados antes de señar."],
+  ["Seguimiento de tu reserva", "Tus pagos y tu saldo, con comprobante en cada paso."],
+];
+
+export function Services() {
+  return (
+    <ul className="grid gap-4 md:grid-cols-3">
+      {services.map(([title, text]) => (
+        <li key={title} className="rounded-3xl border-t-4 border-accent bg-white p-6 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
+          <h3 className="text-xl font-bold">{title}</h3><p className="mt-2 text-slate-600">{text}</p>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { photoFor } from "@/lib/destinations";
 import { Scene } from "@/components/scene";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { PublicPackage, PublicTrip } from "@/lib/public-data";
@@ -12,10 +13,11 @@ export function WhatsAppButton({ number, message, label = "Consultar por WhatsAp
 }
 
 export function Photo({ path, alt, className }: { path?: string; alt: string; className: string }) {
-  // Sin foto cargada se muestra una ilustración propia, nunca una imagen que pase por foto del destino.
-  return path
+  // Orden: foto cargada por la agencia, foto de muestra del destino (con crédito) o ilustración propia.
+  const src = path ? photoUrl(path) : photoFor(alt)?.src;
+  return src
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={photoUrl(path)} alt={alt} loading="lazy" className={`object-cover ${className}`} />
+    ? <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />
     : <Scene destination={alt} className={className} />;
 }
 
@@ -87,7 +89,7 @@ export function TripList({ trips, packages, number }: { trips: PublicTrip[]; pac
 
 export function Section({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
   return (
-    <section className="mx-auto max-w-6xl px-5 py-14">
+    <section className="reveal mx-auto max-w-6xl px-5 py-14">
       <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
       {intro && <p className="mt-2 max-w-xl text-slate-600">{intro}</p>}
       <div className="mt-8">{children}</div>

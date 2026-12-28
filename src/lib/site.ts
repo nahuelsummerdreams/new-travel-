@@ -5,7 +5,7 @@ export type SiteContent = {
 };
 export type Site = { name: string; whatsapp: string | null; content: SiteContent };
 
-export const photoUrl = (path: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/package-photos/${path}`;
+export const photoUrl = (path: string) => path.startsWith("/") ? path : `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/package-photos/${path}`;
 
 /** Deja solo dígitos; devuelve null si no parece un número internacional. */
 export function normalizePhone(value: string) {

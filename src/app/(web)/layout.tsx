@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Assistant } from "@/components/assistant";
+import { DeveloperCredit } from "@/components/developer-credit";
 import { WhatsAppButton, priceNote } from "@/components/web";
 import { getSite } from "@/lib/public-data";
 
@@ -34,9 +36,10 @@ export default async function WebLayout({ children }: { children: React.ReactNod
         <div className="mx-auto max-w-6xl space-y-2">
           <p className="font-extrabold tracking-wide text-white uppercase">New <span className="text-accent">Travel</span></p>
           <p className="max-w-2xl">{priceNote}</p>
-          <p className="flex flex-wrap gap-4 pt-2 text-xs text-brand-100/70"><span>Desarrollado por Digital Studio</span><Link href="/panel" className="hover:underline">Acceso del equipo</Link></p>
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2"><DeveloperCredit /><span className="flex gap-4 text-xs text-brand-100/70"><Link href="/creditos" className="hover:underline">Créditos de fotos</Link><Link href="/panel" className="hover:underline">Acceso del equipo</Link></span></div>
         </div>
       </footer>
+      <Assistant area="web" whatsapp={site.whatsapp} />
       {site.whatsapp && (
         <WhatsAppButton number={site.whatsapp} message="Hola New Travel, quiero consultar por un viaje." label="WhatsApp"
           className="fixed right-4 bottom-4 z-30 shadow-xl" />
