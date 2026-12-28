@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Scene } from "@/components/scene";
 import { WhatsAppButton } from "@/components/web";
 
 export function TripSearch({ destinations, months, destino = "", mes = "" }: {
@@ -91,8 +92,10 @@ export function Examples({ number }: { number: string | null }) {
       <p className="mb-5 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-semibold text-orange-900">Destinos de ejemplo: todavía no hay paquetes publicados</p>
       <ul className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {examples.map(([name, hook]) => (
-          <li key={name} className="flex aspect-[3/4] flex-col justify-end rounded-3xl bg-gradient-to-br from-brand-500 via-brand-900 to-black p-4 text-white">
-            <span className="mb-auto w-fit rounded-full bg-white/20 px-2 py-0.5 text-xs font-semibold uppercase">Ejemplo</span>
+          <li key={name} className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-3xl p-4 text-white">
+            <Scene destination={name} className="absolute inset-0 -z-20 h-full w-full" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+            <span className="mb-auto w-fit rounded-full bg-black/45 px-2 py-0.5 text-xs font-semibold uppercase">Ejemplo</span>
             <p className="text-xl font-bold">{name}</p><p className="text-sm text-white/80">{hook}</p>
             <WhatsAppButton number={number} label="Consultar" message={`Hola New Travel, quiero saber si tienen viajes a ${name}.`} className="mt-3 !py-1.5" />
           </li>

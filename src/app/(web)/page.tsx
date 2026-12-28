@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PackageGrid, Photo, Section, TripList, WhatsAppButton } from "@/components/web";
+import { HeroScene } from "@/components/scene";
 import { Examples, Faq, Steps, TripSearch, Worries } from "@/components/web-home";
 import { getPackages, getSite, getTrips } from "@/lib/public-data";
 import { searchOptions } from "@/lib/search-options";
@@ -12,7 +13,8 @@ export default async function Home() {
   return (
     <>
       <section className="relative isolate overflow-hidden">
-        <Photo path={hero?.photo_paths[0]} alt={hero ? hero.destination : ""} className="absolute inset-0 -z-20 h-full w-full" />
+        {hero ? <Photo path={hero.photo_paths[0]} alt={hero.destination} className="absolute inset-0 -z-20 h-full w-full" />
+          : <HeroScene className="absolute inset-0 -z-20 h-full w-full" />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
         <div className="mx-auto flex min-h-[78vh] w-full max-w-6xl flex-col justify-end px-5 py-10 text-white">
           <p className="text-sm font-semibold tracking-[0.3em] uppercase">Nuevas experiencias</p>

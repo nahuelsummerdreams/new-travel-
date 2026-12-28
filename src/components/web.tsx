@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Scene } from "@/components/scene";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { PublicPackage, PublicTrip } from "@/lib/public-data";
 import { photoUrl, whatsappLink } from "@/lib/site";
@@ -11,18 +12,18 @@ export function WhatsAppButton({ number, message, label = "Consultar por WhatsAp
 }
 
 export function Photo({ path, alt, className }: { path?: string; alt: string; className: string }) {
-  // Sin foto cargada se muestra un degradado de marca, nunca una imagen de archivo que no sea del destino.
+  // Sin foto cargada se muestra una ilustración propia, nunca una imagen que pase por foto del destino.
   return path
     // eslint-disable-next-line @next/next/no-img-element
     ? <img src={photoUrl(path)} alt={alt} loading="lazy" className={`object-cover ${className}`} />
-    : <div aria-hidden className={`bg-gradient-to-br from-brand-900 via-brand-500 to-accent ${className}`} />;
+    : <Scene destination={alt} className={className} />;
 }
 
 export function PackageCard({ p, next, number }: { p: PublicPackage; next?: PublicTrip; number: string | null }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
       <Link href={`/paquetes/${p.id}`} className="relative block aspect-[4/5] overflow-hidden">
-        <Photo path={p.photo_paths[0]} alt={`${p.destination}: ${p.name}`} className="h-full w-full transition duration-500 group-hover:scale-105" />
+        <Photo path={p.photo_paths[0]} alt={p.destination} className="h-full w-full transition duration-500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
         {p.is_offer && <span className="absolute top-4 left-4 rounded-full bg-accent px-3 py-1 text-xs font-bold text-brand-900 uppercase">Oferta</span>}
         <div className="absolute right-5 bottom-5 left-5 text-white">
