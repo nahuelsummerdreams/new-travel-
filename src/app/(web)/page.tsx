@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PackageGrid, Section, TripList, WhatsAppButton } from "@/components/web";
+import { MapSection } from "@/components/map-section";
 import { TripFinder } from "@/components/trip-finder";
 import { Examples, Faq, Services, Steps, TripSearch, Worries } from "@/components/web-home";
 import { getPackages, getSite, getTrips } from "@/lib/public-data";
@@ -28,9 +29,10 @@ export default async function Home() {
       </div>
       <Section title={packages.length === 0 ? "A dónde podés ir" : featured.length ? "Destacados" : "Destinos para elegir"}>
         {packages.length === 0 ? <Examples number={site.whatsapp} />
-          : <PackageGrid packages={(featured.length ? featured : packages).slice(0, 6)} trips={trips} number={site.whatsapp} empty="" />}
+          : <PackageGrid packages={(featured.length ? featured : packages)} trips={trips} number={site.whatsapp} empty="" />}
         {packages.length > 0 && <p className="mt-5"><Link className="font-semibold text-brand-600 underline" href="/paquetes">Ver todos los paquetes</Link></p>}
       </Section>
+      <Section title="¿Dónde queda cada destino?" intro="Tocá un punto del mapa y conocelo."><MapSection packages={packages} number={site.whatsapp} /></Section>
       <Section title="Próximas salidas" intro="Fechas abiertas para sumarte.">
         <TripList trips={trips.slice(0, 5)} packages={packages} number={site.whatsapp} />
         {trips.length > 5 && <p className="mt-4"><Link className="font-semibold text-brand-600 underline" href="/salidas">Ver todas las salidas</Link></p>}
