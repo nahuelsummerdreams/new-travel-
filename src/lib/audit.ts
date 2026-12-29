@@ -3,6 +3,7 @@ export const tableLabel: Record<string, string> = {
   profiles: "Usuario", passengers: "Pasajero", packages: "Paquete", trips: "Salida", trip_itinerary: "Cronograma",
   reservations: "Reserva", reservation_passengers: "Pasajero en reserva", payments: "Pago", rooms: "Habitación",
   room_assignments: "Asignación de habitación", passenger_documents: "Documento", passenger_list_versions: "Listado definitivo",
+  cash_movements: "Movimiento de caja", installments: "Cuota",
 };
 
 const fieldLabel: Record<string, string> = {
