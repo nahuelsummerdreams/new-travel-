@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MapSection } from "@/components/map-section";
 import { Photo, Section } from "@/components/web";
-import { getPackages } from "@/lib/public-data";
+import { getPackages, getSite } from "@/lib/public-data";
 
 export const metadata: Metadata = { title: "Destinos" };
 
 export default async function Destinations() {
-  const packages = await getPackages();
+  const [packages, site] = await Promise.all([getPackages(), getSite()]);
   const groups = Map.groupBy(packages, (p) => p.destination);
   return (
+    <>
     <Section title="Destinos" intro="Elegí a dónde querés ir.">
       {groups.size === 0 ? <p className="rounded-2xl bg-white p-6 text-slate-600">Muy pronto vas a ver acá nuestros destinos.</p> : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -23,5 +25,7 @@ export default async function Destinations() {
         </div>
       )}
     </Section>
+    <Section title="En el mapa"><MapSection packages={packages} number={site.whatsapp} /></Section>
+    </>
   );
 }
