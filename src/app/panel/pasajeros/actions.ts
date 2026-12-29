@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/form";
 import { requireAdmin, requireProfile } from "@/lib/auth";
+import { dbMessage } from "@/lib/db-errors";
 import { contactSchema, identitySchema } from "@/lib/passengers";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,6 +25,12 @@ export async function createPassenger(_: FormState, data: FormData): Promise<For
   const parsed = identitySchema.extend(contactSchema.shape).safeParse(fields(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await createClient();
+  const viaje = z.object({
+    trip: z.union([z.literal(""), z.uuid()]), room: z.enum(["", "1", "2", "3", "4"]), companions: z.array(z.uuid()),
+  }).safeParse({ trip: data.get("trip") ?? "", room: data.get("room") ?? "", companions: data.getAll("companion") });
+  if (!viaje.success) return { error: "Revisá los datos del viaje." };
+  const { trip, room, companions } = viaje.data;
+  if (trip && room && companions.length + 1 > Number(room)) return { error: "Son más pasajeros que las camas de esa habitación." };
   const { data: org } = await supabase.from("organizations").select("id").single();
   if (!org) return { error: "No se pudo identificar la agencia." };
   const { data: row, error } = await supabase.from("passengers")
@@ -31,7 +38,16 @@ export async function createPassenger(_: FormState, data: FormData): Promise<For
   if (error?.code === "23505") return duplicate(parsed.data.dni);
   if (error) return { error: "No se pudo guardar el pasajero." };
   revalidatePath("/panel", "layout");
-  redirect(`/panel/pasajeros/${row.id}?alta=1`);
+  if (!trip) redirect(`/panel/pasajeros/${row.id}?alta=1`);
+  const enrolled = await supabase.rpc("enroll_passengers", {
+    p_trip_id: trip, p_passenger_ids: [row.id, ...companions], p_holder_id: row.id, p_room_capacity: room ? Number(room) : null,
+  });
+  if (enrolled.error) {
+    // La persona ya quedó registrada: se avisa y se ofrece continuar desde su ficha, sin volver a cargarla.
+    return { error: `El pasajero quedó registrado, pero no se pudo inscribir en el viaje: ${dbMessage(enrolled.error, "error inesperado")}.`,
+      link: { href: `/panel/pasajeros/${row.id}`, label: "Abrir su ficha" } };
+  }
+  redirect(`/panel/reservas/${enrolled.data}?alta=1`);
 }
 
 export async function updatePassenger(_: FormState, data: FormData): Promise<FormState> {

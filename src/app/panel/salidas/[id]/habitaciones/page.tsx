@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Field } from "@/components/fields";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { PrintButton } from "@/components/print-button";
+import { roomName } from "@/lib/rooms";
 import { requireProfile } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -62,7 +63,7 @@ export default async function Rooms({ params }: { params: Promise<{ id: string }
             const inside = assignments.data.filter((a) => a.room_id === r.id);
             return (
               <section key={r.id} className="card break-inside-avoid" aria-label={`Habitación ${r.room_number}`}>
-                <h2 className="flex justify-between font-semibold">Habitación {r.room_number}<span className="tabular-nums text-slate-500">{inside.length}/{r.capacity}</span></h2>
+                <h2 className="flex justify-between font-semibold">Habitación {r.room_number} · {roomName(r.capacity)}<span className="tabular-nums text-slate-500">{inside.length}/{r.capacity}</span></h2>
                 <ul className="mt-2 space-y-1 text-sm">
                   {inside.map((a) => {
                     const p = byId.get(a.passenger_id);

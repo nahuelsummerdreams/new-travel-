@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Badge, Field, Select } from "@/components/fields";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { PassengerPicker } from "@/components/passenger-picker";
+import { roomName } from "@/lib/rooms";
 import { ReservationSteps } from "@/components/reservation-steps";
 import { passengerStatus, type DocStatus, type DocType } from "@/lib/documents";
 import { whatsappLink } from "@/lib/site";
@@ -45,7 +46,8 @@ export default async function ReservationPage({ params, searchParams }: {
   if (!r || !balance.data) notFound();
   const [plan, rooms] = await Promise.all([
     supabase.from("installment_status").select("number, due_date, amount, paid").eq("reservation_id", id.data).order("number"),
-    supabase.from("room_assignments").select("passenger_id").eq("trip_id", r.trips.id),
+    supabase.from("room_assignments").select("passenger_id, room_id, rooms!room_assignments_trip_id_room_id_fkey(room_number, capacity), passengers(first_name, last_name)").eq("trip_id", r.trips.id)
+      .returns<{ passenger_id: string; room_id: string; rooms: { room_number: string; capacity: number }; passengers: { first_name: string; last_name: string } }[]>(),
   ]);
   if (plan.error || rooms.error) throw new Error("No se pudo leer la reserva.");
   const names = new Map(team?.data?.map((u) => [u.id, u.full_name]));
@@ -58,13 +60,20 @@ export default async function ReservationPage({ params, searchParams }: {
   const documented = people.filter((p) => passengerStatus(p.passenger_documents, today) === "complete").length;
   const roomed = people.filter((p) => rooms.data.some((a) => a.passenger_id === p.id)).length;
   const next = plan.data.find((c) => !c.paid);
+  const roommates = (passengerId: string) => {
+    const mine = rooms.data.find((a) => a.passenger_id === passengerId);
+    if (!mine) return "Sin habitación";
+    const others = rooms.data.filter((a) => a.room_id === mine.room_id && a.passenger_id !== passengerId)
+      .map((a) => `${a.passengers.first_name} ${a.passengers.last_name}`);
+    return `Habitación ${roomName(mine.rooms.capacity).toLowerCase()} (${mine.rooms.room_number})${others.length ? ` con ${others.join(", ")}` : ""}`;
+  };
   const overdue = plan.data.filter((c) => !c.paid && c.due_date < today).length;
   const missingDocs = people.find((p) => passengerStatus(p.passenger_documents, today) !== "complete");
   const steps = [
     { label: "Seña", detail: Number(balance.data.paid) > 0 ? "Recibida" : "Todavía sin pagos", done: Number(balance.data.paid) > 0, href: "#pago", action: "Registrar" },
     { label: "Documentación", detail: `${documented} de ${people.length} pasajeros en regla`, done: documented === people.length, href: missingDocs ? `/panel/pasajeros/${missingDocs.id}` : undefined, action: "Cargar" },
     { label: "Forma de pago", detail: !owes ? "Saldo cancelado" : next ? `Próxima cuota ${formatDate(next.due_date)}${overdue ? ` · ${overdue} vencida${overdue > 1 ? "s" : ""}` : ""}` : "Sin plan de cuotas", done: !owes || (plan.data.length > 0 && overdue === 0), href: "#cuotas", action: "Ver cuotas" },
-    { label: "Habitación", detail: `${roomed} de ${people.length} asignados (la arma un socio)`, done: roomed === people.length, href: `/panel/salidas/${r.trips.id}/habitaciones`, action: "Ver" },
+    { label: "Habitación", detail: `${roomed} de ${people.length} asignados`, done: roomed === people.length, href: `/panel/salidas/${r.trips.id}/habitaciones`, action: "Ver" },
   ];
   const phone = toWhatsApp(holder?.phone);
   const message = `Hola ${holder?.first_name ?? ""}, te escribimos de New Travel por tu reserva N.º ${r.number} (${r.trips.name}, sale el ${formatDate(r.trips.departure_date)}).`
@@ -106,9 +115,10 @@ export default async function ReservationPage({ params, searchParams }: {
         <h2 className="font-semibold">Pasajeros ({r.reservation_passengers.length})</h2>
         <ul className="mt-2 divide-y divide-slate-100 text-sm">
           {[...r.reservation_passengers].sort((a, b) => Number(b.passengers.id === r.holder_passenger_id) - Number(a.passengers.id === r.holder_passenger_id)).map(({ passengers: p }) => (
-            <li key={p.id} className="flex justify-between gap-3 py-2">
+            <li key={p.id} className="flex flex-wrap justify-between gap-x-3 py-2">
               <Link className="text-brand-600 hover:underline" href={`/panel/pasajeros/${p.id}`}>{p.last_name}, {p.first_name}</Link>
               <span className="text-slate-500">{p.id === r.holder_passenger_id ? "Titular · " : ""}{p.dni}</span>
+              <span className="w-full text-xs text-slate-500">{roommates(p.id)}</span>
             </li>
           ))}
         </ul>

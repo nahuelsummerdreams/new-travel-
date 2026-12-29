@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { PassengerFields } from "@/components/passenger-fields";
+import { TripEnroll } from "@/components/trip-enroll";
+import { todayInArgentina } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/auth";
 import { createPassenger } from "../actions";
 
@@ -9,6 +12,16 @@ export const metadata: Metadata = { title: "Nuevo pasajero" };
 
 export default async function NewPassenger() {
   const profile = await requireProfile();
+  const supabase = await createClient();
+  const trips = await supabase.from("trips").select("id, name, departure_date, price_per_passenger, currency, capacity, packages(name)")
+    .in("status", ["preparing", "confirmed"]).gte("departure_date", todayInArgentina()).order("departure_date").limit(200)
+    .returns<{ id: string; name: string; departure_date: string; price_per_passenger: number; currency: "ARS" | "USD"; capacity: number; packages: { name: string } }[]>();
+  if (trips.error) throw new Error("No se pudieron leer las salidas.");
+  const occupancy = trips.data.length
+    ? await supabase.from("trip_occupancy").select("trip_id, available").in("trip_id", trips.data.map((t) => t.id)) : null;
+  if (occupancy?.error) throw new Error("No se pudieron leer los cupos.");
+  const seats = new Map(occupancy?.data?.map((o) => [o.trip_id, o.available]));
+  const open = trips.data.map((t) => ({ id: t.id, name: t.name, pack: t.packages.name, departure_date: t.departure_date, price: t.price_per_passenger, currency: t.currency, available: seats.get(t.id) ?? t.capacity }));
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <Link className="text-sm text-brand-600 hover:underline" href="/panel/pasajeros">← Pasajeros</Link>
@@ -18,6 +31,12 @@ export default async function NewPassenger() {
       )}
       <ActionForm action={createPassenger} className="card grid gap-6">
         <PassengerFields />
+        {open.length > 0 ? <TripEnroll trips={open} /> : (
+          <p className="col-span-full rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            No hay salidas abiertas, así que todavía no se puede vincular a un paquete. {profile.role === "admin"
+              ? <Link className="font-semibold underline" href="/panel/salidas/nueva">Crear una salida</Link> : "Pedile a un socio que cargue la fecha de salida."}
+          </p>
+        )}
         <div className="col-span-full"><SubmitButton>Guardar pasajero</SubmitButton></div>
       </ActionForm>
     </div>

@@ -4,7 +4,9 @@ import { useState, useTransition } from "react";
 import { searchPassengers, type Found } from "@/app/panel/reservas/actions";
 
 /** Elige pasajeros y titular. Envía los campos "passenger" y "holder" del formulario que lo contiene. */
-export function PassengerPicker({ initial, initialHolder, onCount }: { initial: Found[]; initialHolder?: string; onCount?: (n: number) => void }) {
+export function PassengerPicker({ initial, initialHolder, onCount, field = "passenger", withHolder = true, legend = "Pasajeros *" }: {
+  initial: Found[]; initialHolder?: string; onCount?: (n: number) => void; field?: string; withHolder?: boolean; legend?: string;
+}) {
   const [chosen, setChosen] = useState<Found[]>(initial);
   const [holder, setHolder] = useState(initialHolder ?? initial[0]?.id ?? "");
   const [query, setQuery] = useState("");
@@ -29,15 +31,15 @@ export function PassengerPicker({ initial, initialHolder, onCount }: { initial: 
 
   return (
     <fieldset className="space-y-3">
-      <legend className="label">Pasajeros *</legend>
+      <legend className="label">{legend}</legend>
       {chosen.length > 0 && (
         <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
           {chosen.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
-              <input type="hidden" name="passenger" value={p.id} />
+              <input type="hidden" name={field} value={p.id} />
               <span>{p.last_name}, {p.first_name} <span className="text-slate-500">· {p.dni}</span></span>
               <span className="flex items-center gap-3">
-                <label className="flex items-center gap-1.5"><input type="radio" name="holder" value={p.id} checked={holder === p.id} onChange={() => setHolder(p.id)} /> Titular</label>
+                {withHolder && <label className="flex items-center gap-1.5"><input type="radio" name="holder" value={p.id} checked={holder === p.id} onChange={() => setHolder(p.id)} /> Titular</label>}
                 <button type="button" className="text-red-700 hover:underline" onClick={() => remove(p.id)}>Quitar</button>
               </span>
             </li>

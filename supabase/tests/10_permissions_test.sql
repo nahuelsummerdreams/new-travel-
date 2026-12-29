@@ -143,6 +143,19 @@ select register_payment(:'rid', (select amount from installments where reservati
 select t.ok((select array_agg(paid order by number) from installment_status where reservation_id=:'rid')=array[true,false,false],'el pago cubre la primera cuota');
 select t.denied($q$update installments set amount=1$q$,'las cuotas no se editan a mano');
 
+-- Inscripción con habitación
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into trips (id,organization_id,package_id,name,departure_date,return_date,capacity,price_per_passenger,status)
+ values ('30000000-0000-0000-0000-000000000002', private.current_org(),'20000000-0000-0000-0000-000000000001','Brasil Feb',current_date+40,current_date+47,10,1000,'confirmed');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select enroll_passengers('30000000-0000-0000-0000-000000000002', array['40000000-0000-0000-0000-000000000001']::uuid[], '40000000-0000-0000-0000-000000000001', 3) as e1 \gset
+select enroll_passengers('30000000-0000-0000-0000-000000000002', array['40000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000001']::uuid[], '40000000-0000-0000-0000-000000000002', 3) as e2 \gset
+select t.ok(:'e1' <> :'e2' and (select count(distinct room_id) from room_assignments where trip_id='30000000-0000-0000-0000-000000000002')=1
+  and (select count(*) from room_assignments where trip_id='30000000-0000-0000-0000-000000000002')=2,'recepción inscribe y el segundo se suma a la habitación del primero');
+select t.denied($q$select enroll_passengers('30000000-0000-0000-0000-000000000002', array['40000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000001']::uuid[], '40000000-0000-0000-0000-000000000003', 2)$q$,'no mezcla tipos de habitación');
+select t.ok((select count(*) from reservations where trip_id='30000000-0000-0000-0000-000000000002')=2,'si la habitación falla, no queda una reserva a medias');
+select t.denied($q$insert into rooms (organization_id,trip_id,room_number,capacity) values (private.current_org(),'30000000-0000-0000-0000-000000000002','X',2)$q$,'recepción no crea habitaciones sueltas');
+
 -- Otra agencia
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 select t.ok((select count(*) from passengers)+(select count(*) from trips)+(select count(*) from payments)=0,'aislamiento entre agencias');
