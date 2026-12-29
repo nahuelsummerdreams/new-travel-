@@ -30,9 +30,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       </aside>
       <main className="min-w-0 p-5 lg:p-8">
         <form action="/panel/buscar" role="search" aria-label="Buscador general" className="mx-auto mb-5 flex max-w-6xl gap-2 print:hidden">
-          <input className="input max-w-md" name="q" placeholder="Buscar pasajero, DNI, salida o paquete" aria-label="Buscar en todo el sistema" required />
+          <input className="input ml-auto max-w-xs !rounded-full" name="q" placeholder="Buscar pasajero, DNI, salida o paquete" aria-label="Buscar en todo el sistema" required />
           <button className="btn-ghost">Buscar</button>
-          <Link href="/panel/alertas" className="btn-ghost relative ml-auto" aria-label={`Alertas: ${pending}`}>
+          <Link href="/panel/alertas" className="btn-ghost relative" aria-label={`Alertas: ${pending}`}>
             <Bell size={18} aria-hidden />
             {pending > 0 && <span className="absolute -top-2 -right-2 rounded-full bg-accent px-1.5 text-xs font-bold text-brand-900">{pending > 99 ? "99+" : pending}</span>}
           </Link>
