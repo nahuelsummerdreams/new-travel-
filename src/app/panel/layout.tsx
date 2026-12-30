@@ -7,12 +7,14 @@ import { DeveloperCredit } from "@/components/developer-credit";
 import { Brand } from "@/components/brand";
 import { Sidebar } from "@/components/sidebar";
 import { requireProfile } from "@/lib/auth";
+import { isDemo } from "@/lib/demo";
 import { navigationFor, roleLabel } from "@/lib/roles";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile();
   // Si las alertas no se pueden calcular, el panel sigue funcionando sin el contador.
   const alerts = await (await createClient()).rpc("alerts");
+  const demo = await isDemo();
   const pending = Array.isArray(alerts.data) ? alerts.data.length : 0;
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr] print:block">
@@ -29,6 +31,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <DeveloperCredit className="hidden px-3 lg:flex" />
       </aside>
       <main className="min-w-0 p-5 lg:p-8">
+        {demo && <p className="mx-auto mb-4 max-w-6xl rounded-xl bg-accent px-4 py-2 text-center text-sm font-bold text-brand-900 print:hidden">DEMO · Todos los datos son inventados. No cargues pasajeros reales acá.</p>}
         <form action="/panel/buscar" role="search" aria-label="Buscador general" className="mx-auto mb-5 flex max-w-6xl gap-2 print:hidden">
           <input className="input ml-auto max-w-xs !rounded-full" name="q" placeholder="Buscar pasajero, DNI, salida o paquete" aria-label="Buscar en todo el sistema" required />
           <button className="btn-ghost">Buscar</button>

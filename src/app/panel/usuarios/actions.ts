@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/components/form";
 import { requireAdmin } from "@/lib/auth";
+import { isDemo } from "@/lib/demo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,6 +17,7 @@ const newUser = z.object({
 
 export async function createUser(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
+  if (await isDemo()) return { error: "En la demo no se crean usuarios." };
   const parsed = newUser.safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const admin = createAdminClient();
