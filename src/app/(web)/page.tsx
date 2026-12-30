@@ -14,7 +14,7 @@ export default async function Home() {
   return (
     <>
       <section className="relative isolate overflow-hidden">
-        <Image src="/hero.jpg" alt="Playa de arena blanca y mar turquesa con barcos, vista desde el aire" fill priority sizes="100vw"
+        <Image src="/fotos/lancha.jpg" alt="Lancha sobre mar turquesa frente a una cueva rodeada de vegetación" fill priority sizes="100vw"
           className="kenburns -z-20 object-cover object-[center_55%]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-tr from-black/80 via-black/35 to-transparent" />
         <div className="rise mx-auto flex min-h-[82vh] w-full max-w-6xl flex-col justify-end px-5 py-10 text-white">

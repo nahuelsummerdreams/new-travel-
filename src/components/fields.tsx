@@ -40,6 +40,6 @@ export function Check({ name, label, checked }: { name: string; label: string; c
 }
 
 export function Badge({ children, tone = "slate" }: { children: React.ReactNode; tone?: "slate" | "green" | "orange" | "red" }) {
-  const tones = { slate: "bg-slate-100 text-slate-700", green: "bg-brand-100 text-brand-900", orange: "bg-orange-100 text-orange-900", red: "bg-red-100 text-red-800" };
+  const tones = { slate: "bg-slate-100 text-slate-700", green: "bg-brand-100 text-brand-900", orange: "bg-amber-100 text-amber-900", red: "bg-red-100 text-red-800" };
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }

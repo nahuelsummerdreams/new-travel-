@@ -36,7 +36,7 @@ export function Itinerary({ trip, items, isAdmin }: {
             const outside = a.activity_date < trip.departure_date || a.activity_date > trip.return_date;
             return (
               <li key={a.id} className="text-sm">
-                <p className="text-xs font-semibold tracking-wider text-accent uppercase">{formatDate(a.activity_date)}{a.activity_time ? ` · ${a.activity_time.slice(0, 5)}` : ""}</p>
+                <p className="text-xs font-semibold tracking-wider text-accent-ink uppercase">{formatDate(a.activity_date)}{a.activity_time ? ` · ${a.activity_time.slice(0, 5)}` : ""}</p>
                 <p className="font-medium">{a.title}{a.location ? <span className="font-normal text-slate-500"> — {a.location}</span> : null}</p>
                 {a.description && <p className="whitespace-pre-line text-slate-600">{a.description}</p>}
                 {a.notes && <p className="text-slate-500 italic">{a.notes}</p>}

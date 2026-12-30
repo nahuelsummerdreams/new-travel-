@@ -63,7 +63,7 @@ export function Steps() {
     <ol className="grid gap-4 md:grid-cols-3">
       {steps.map(([title, text], i) => (
         <li key={title} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
-          <span className="text-4xl font-extrabold text-accent">{i + 1}</span>
+          <span className="text-4xl font-extrabold text-accent-ink">{i + 1}</span>
           <h3 className="mt-2 text-xl font-bold">{title}</h3><p className="mt-1 text-slate-600">{text}</p>
         </li>
       ))}
@@ -76,7 +76,7 @@ export function Faq() {
     <div className="divide-y divide-slate-100 rounded-3xl bg-white px-6 shadow-sm ring-1 ring-black/5">
       {faqs.map(([q, a]) => (
         <details key={q} className="group py-4">
-          <summary className="flex cursor-pointer list-none justify-between gap-4 font-semibold">{q}<span aria-hidden className="text-accent transition group-open:rotate-45">+</span></summary>
+          <summary className="flex cursor-pointer list-none justify-between gap-4 font-semibold">{q}<span aria-hidden className="text-accent-ink transition group-open:rotate-45">+</span></summary>
           <p className="mt-2 text-slate-600">{a}</p>
         </details>
       ))}

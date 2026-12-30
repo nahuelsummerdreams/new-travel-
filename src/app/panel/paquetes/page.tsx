@@ -44,7 +44,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
           {data.map((p) => (
             <li key={p.id}>
               <Link href={`/panel/paquetes/${p.id}`} className="card block h-full transition hover:border-brand-500">
-                <p className="text-xs font-semibold tracking-wider text-accent uppercase">{p.destinations.name}</p>
+                <p className="text-xs font-semibold tracking-wider text-accent-ink uppercase">{p.destinations.name}</p>
                 <p className="mt-1 font-semibold">{p.name}</p>
                 <p className="mt-1 text-sm text-slate-500">
                   {p.duration_days ? `${p.duration_days} días · ` : ""}

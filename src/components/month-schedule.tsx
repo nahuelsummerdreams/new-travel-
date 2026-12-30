@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/format";
 export type ScheduleTrip = { id: string; label: string; name: string; departure_date: string; return_date: string; status: TripStatus; capacity: number; occupied: number };
 
 const color: Record<TripStatus, string> = {
-  draft: "bg-slate-300 text-slate-800", preparing: "bg-accent text-brand-900", confirmed: "bg-brand-500 text-white",
+  draft: "bg-slate-300 text-slate-800", preparing: "bg-warn text-brand-900", confirmed: "bg-brand-500 text-white",
   in_progress: "bg-brand-900 text-white", finished: "bg-slate-200 text-slate-600", cancelled: "bg-red-100 text-red-800",
 };
 const legend: TripStatus[] = ["confirmed", "preparing", "in_progress", "draft", "finished"];

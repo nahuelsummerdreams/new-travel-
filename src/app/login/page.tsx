@@ -15,7 +15,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   return (
     <main className="min-h-screen bg-brand-900 lg:grid lg:grid-cols-[1.35fr_1fr] lg:bg-canvas">
       <section className="relative h-[34vh] overflow-hidden text-white lg:h-auto">
-        <Image src="/hero.jpg" alt="" fill priority sizes="(max-width: 1023px) 100vw, 58vw" className="kenburns object-cover" />
+        <Image src="/fotos/playa.jpg" alt="" fill priority sizes="(max-width: 1023px) 100vw, 58vw" className="kenburns object-cover object-[center_40%]" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-900/90 via-brand-900/25 to-transparent" />
         <div className="rise absolute inset-x-0 bottom-0 p-6 pb-12 lg:p-14">
           <p className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold tracking-[0.3em] text-brand-900 uppercase">New Travel</p>

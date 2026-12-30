@@ -83,7 +83,7 @@ export function Assistant({ area, isAdmin = false, whatsapp = null, name }: { ar
           const here = sectionAt(path);
           return here && log.length === 0 ? (
             <div className="rounded-2xl border border-brand-500/30 p-3">
-              <p className="text-xs font-bold text-accent uppercase">Estás en {here.title}</p>
+              <p className="text-xs font-bold text-accent-ink uppercase">Estás en {here.title}</p>
               <p>{here.text}</p><p className="mt-1 text-slate-500">{here.how}</p>
             </div>
           ) : null;

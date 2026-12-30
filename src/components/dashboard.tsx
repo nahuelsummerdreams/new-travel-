@@ -36,7 +36,7 @@ export function WeekChart({ title, days, format }: { title: string; days: { date
   );
 }
 
-const dot: Record<string, string> = { seguimiento: "bg-accent", cuota: "bg-red-600", saldo: "bg-red-600", salida: "bg-accent", documentos: "bg-accent", habitaciones: "bg-accent", transporte: "bg-accent", pendiente: "bg-accent", nueva: "bg-brand-500", pago: "bg-brand-500" };
+const dot: Record<string, string> = { seguimiento: "bg-warn", cuota: "bg-red-600", saldo: "bg-red-600", salida: "bg-warn", documentos: "bg-warn", habitaciones: "bg-warn", transporte: "bg-warn", pendiente: "bg-warn", nueva: "bg-brand-500", pago: "bg-brand-500" };
 
 export function AlertList({ items }: { items: { kind: string; title: string; detail: string; href: string }[] }) {
   return (

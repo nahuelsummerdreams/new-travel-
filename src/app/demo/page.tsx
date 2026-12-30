@@ -15,7 +15,7 @@ export default async function Demo({ searchParams }: { searchParams: Promise<{ e
   const { error } = await searchParams;
   return (
     <main className="relative grid min-h-screen place-items-center overflow-hidden bg-brand-900 p-5">
-      <Image src="/hero.jpg" alt="" fill priority sizes="100vw" className="kenburns object-cover" />
+      <Image src="/fotos/lancha.jpg" alt="" fill priority sizes="100vw" className="kenburns object-cover" />
       <div aria-hidden className="absolute inset-0 bg-brand-900/70" />
       <div className="slide-in relative w-full max-w-md rounded-3xl bg-canvas p-6 text-center shadow-2xl sm:p-8">
         <Image src="/logo.png" alt="New Travel" width={88} height={88} priority className="mx-auto" />

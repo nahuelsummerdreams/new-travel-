@@ -30,8 +30,8 @@ export function DestinationMap({ land, pins, info, number, width, height }: {
                 onClick={() => setSelected(p.name)} onMouseEnter={() => setSelected(p.name)}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(p.name); } }}>
                 <circle cx={p.x} cy={p.y} r="22" fill="transparent" />
-                {on && <circle cx={p.x} cy={p.y} r="10" fill="#f4700a" className="map-pulse" />}
-                <circle cx={p.x} cy={p.y} r={on ? 10 : 7} fill={on ? "#f4700a" : "#123d2b"} stroke="#fff" strokeWidth="3" className="transition-all" />
+                {on && <circle cx={p.x} cy={p.y} r="10" fill="var(--color-accent)" className="map-pulse" />}
+                <circle cx={p.x} cy={p.y} r={on ? 10 : 7} fill={on ? "var(--color-accent)" : "#123d2b"} stroke="#fff" strokeWidth="3" className="transition-all" />
                 <text x={p.x} y={p.y + dy} textAnchor={p.x > width * 0.7 ? "end" : "middle"} fontSize="21" fontWeight={on ? 800 : 600}
                   fill="#17231c" stroke="#fff" strokeWidth="5" paintOrder="stroke">{p.name}</text>
               </g>
@@ -43,7 +43,7 @@ export function DestinationMap({ land, pins, info, number, width, height }: {
       <article key={selected} className="pop relative isolate flex min-h-96 flex-col justify-end overflow-hidden rounded-[2rem] p-6 text-white sm:p-8" aria-live="polite">
         <Image src={photo.src} alt={photo.place} fill sizes="(min-width: 1024px) 45vw, 100vw" className="-z-20 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
-        <p className="text-sm font-semibold text-accent">{pin.area}</p>
+        <p className="text-sm font-semibold text-accent-ink">{pin.area}</p>
         <h3 className="text-4xl font-bold tracking-tight">{selected}</h3>
         {published?.description && <p className="mt-2 text-white/90">{published.description}</p>}
         <div className="mt-4 flex flex-wrap gap-3">

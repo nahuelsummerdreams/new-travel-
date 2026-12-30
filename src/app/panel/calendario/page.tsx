@@ -17,7 +17,7 @@ type Seats = Map<string, { occupied: number; available: number }>;
 
 const phaseLabel: Record<Phase, string> = { salida: "Sale", regreso: "Vuelve", "ida-y-vuelta": "Ida y vuelta", viajando: "Viajando" };
 const chip: Record<Phase, string> = {
-  salida: "bg-brand-600 text-white", "ida-y-vuelta": "bg-brand-600 text-white", regreso: "bg-accent text-brand-900", viajando: "bg-brand-100 text-brand-900",
+  salida: "bg-brand-600 text-white", "ida-y-vuelta": "bg-brand-600 text-white", regreso: "bg-warn text-brand-900", viajando: "bg-brand-100 text-brand-900",
 };
 
 function Chip({ trip, phase }: { trip: Trip; phase: Phase }) {
@@ -34,7 +34,7 @@ function TripCard({ trip, seats, note }: { trip: Trip; seats: Seats; note?: stri
   const s = seats.get(trip.id);
   return (
     <Link href={`/panel/salidas/${trip.id}`} className="block rounded-xl border border-slate-200 bg-white p-3 text-sm transition hover:border-brand-500">
-      {note && <p className="text-xs font-semibold tracking-wider text-accent uppercase">{note}</p>}
+      {note && <p className="text-xs font-semibold tracking-wider text-accent-ink uppercase">{note}</p>}
       <p className="font-semibold">{trip.packages.destinations.name}</p>
       <p className="text-slate-500">{trip.name}</p>
       <p className="mt-1">{formatDate(trip.departure_date)} → {formatDate(trip.return_date)}</p>
@@ -153,7 +153,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <div className="grid gap-3 md:grid-cols-7 md:gap-2">
           {days(start, end).map((day) => (
             <section key={day} className="min-w-0 space-y-1.5">
-              <h2 className={`text-sm font-semibold ${day === today ? "text-accent" : ""}`}><Link href={href({ vista: "dia", fecha: day })}>{formatDate(day)}</Link></h2>
+              <h2 className={`text-sm font-semibold ${day === today ? "text-accent-ink" : ""}`}><Link href={href({ vista: "dia", fecha: day })}>{formatDate(day)}</Link></h2>
               {on(trips, day).map(({ trip, phase }) => <Chip key={trip.id} trip={trip} phase={phase} />)}
               {on(trips, day).length === 0 && <p className="text-xs text-slate-400">—</p>}
             </section>

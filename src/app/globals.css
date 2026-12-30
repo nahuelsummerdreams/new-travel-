@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
-/* Identidad New Travel. El naranja del logo se usa solo como acento. */
+/* Identidad New Travel. El verde neón se usa solo como acento. */
 @theme {
   --color-brand-50: #eef6f1;
   --color-brand-100: #d6ebde;
   --color-brand-500: #23864b;
   --color-brand-600: #1d7340;
   --color-brand-900: #123d2b;
-  --color-accent: #f4700a;
+  /* Verde neón: sobre fondos oscuros o como relleno. Como texto sobre claro se usa accent-ink. */
+  --color-accent: #39ff14;
+  --color-accent-ink: #15803d;
+  --color-warn: #f5b301;
   --color-canvas: #f7f8f6;
   --color-slate-500: #69736c;
   --color-slate-800: #17231c;

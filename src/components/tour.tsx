@@ -59,7 +59,7 @@ export function Tour({ isAdmin }: { isAdmin: boolean }) {
       {box ? <div aria-hidden className="absolute rounded-2xl ring-4 ring-accent transition-all duration-300" style={{ ...box, boxShadow: "0 0 0 9999px rgba(10,30,20,.72)" }} />
         : <div aria-hidden className="absolute inset-0 bg-[rgba(10,30,20,.72)]" />}
       <div key={index} className={`pop absolute inset-x-3 mx-auto max-w-sm rounded-3xl bg-white p-5 text-slate-800 shadow-2xl ${!box ? "top-1/3" : low ? "top-6" : "bottom-24 lg:bottom-6"}`}>
-        <p className="text-xs font-bold text-accent">Paso {index + 1} de {list.length}</p>
+        <p className="text-xs font-bold text-accent-ink">Paso {index + 1} de {list.length}</p>
         <h2 className="mt-1 text-lg font-bold">{step.title}</h2>
         <p className="mt-1 text-sm text-slate-600">{step.text}</p>
         <div className="mt-4 flex items-center gap-2">

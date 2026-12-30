@@ -67,7 +67,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
             <li key={t.id}>
               <Link href={`/panel/salidas/${t.id}`} className="card flex gap-4 !p-4 transition hover:border-brand-500">
                 <span className="w-12 shrink-0 text-center"><span className="block text-2xl font-bold tabular-nums">{t.departure_date.slice(8)}</span>
-                  <span className="text-xs font-semibold text-accent uppercase">{label("mes", t.departure_date).slice(0, 3)}</span></span>
+                  <span className="text-xs font-semibold text-accent-ink uppercase">{label("mes", t.departure_date).slice(0, 3)}</span></span>
                 <span className="min-w-0 text-sm"><strong className="block truncate">{t.name}</strong>
                   <span className="block text-slate-500">Vuelve {shortDate(t.return_date)} · {occupied.get(t.id) ?? 0}/{t.capacity}</span>
                   <span className="block truncate text-slate-500">{[t.hotel, t.transport].filter(Boolean).join(" · ") || "Hotel y transporte sin definir"}</span>

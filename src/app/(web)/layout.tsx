@@ -24,7 +24,7 @@ export default async function WebLayout({ children }: { children: React.ReactNod
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-2">
           <Link href="/" className="flex items-center gap-2 font-extrabold tracking-wide uppercase">
             <Image src="/logo.png" alt="" width={44} height={44} priority />
-            <span className="text-brand-900">New <span className="text-accent">Travel</span></span>
+            <span className="text-brand-900">New <span className="text-accent-ink">Travel</span></span>
           </Link>
           <nav aria-label="Sitio" className="flex max-w-full gap-4 overflow-x-auto py-1 text-sm font-medium whitespace-nowrap">
             {links.map(([href, label]) => <Link key={href} href={href} className="text-slate-700 hover:text-brand-600">{label}</Link>)}

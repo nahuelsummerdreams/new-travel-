@@ -66,14 +66,14 @@ export function TripList({ trips, packages, number }: { trips: PublicTrip[]; pac
           <li key={t.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-5">
             <p className="w-20 text-center leading-tight">
               <span className="block text-3xl font-bold tabular-nums">{t.departure_date.slice(8)}</span>
-              <span className="text-xs font-semibold text-accent uppercase">{formatDate(t.departure_date).split(" ").slice(2).join(" ").replace("de ", "")}</span>
+              <span className="text-xs font-semibold text-accent-ink uppercase">{formatDate(t.departure_date).split(" ").slice(2).join(" ").replace("de ", "")}</span>
             </p>
             <div className="min-w-48 flex-1">
               <p className="font-semibold"><Link className="hover:underline" href={`/paquetes/${t.package_id}`}>{p?.destination ?? t.name}</Link></p>
               <p className="text-sm text-slate-500">{t.name} · vuelve el {formatDate(t.return_date)}{t.hotel ? ` · ${t.hotel}` : ""}</p>
               <p className="mt-1 flex flex-wrap gap-2 text-xs font-semibold">
                 {t.confirmed && <span className="rounded-full bg-brand-100 px-2 py-0.5 text-brand-900">Salida confirmada</span>}
-                {t.few_left && <span className="rounded-full bg-orange-100 px-2 py-0.5 text-orange-900">Últimos lugares</span>}
+                {t.few_left && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-900">Últimos lugares</span>}
                 {t.sold_out && <span className="rounded-full bg-slate-200 px-2 py-0.5">Completo</span>}
               </p>
             </div>
