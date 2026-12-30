@@ -19,7 +19,7 @@ export function findTopic(topics: Topic[], text: string): Topic | null {
 
 export const panelTopics: Topic[] = [
   { id: "pasajero", question: "¿Cómo cargo un pasajero?", keywords: ["pasajero", "cargar pasajero", "alta", "dni", "cliente", "duplicado"],
-    answer: ["Entrá a Pasajeros → Nuevo pasajero.", "Completá sus datos y, abajo, elegí el paquete con su fecha, la habitación y con quién viaja.", "Si el DNI ya existe, te ofrezco abrir su ficha: no se crean duplicados.", "Revisá bien: después solo un socio puede corregir nombre, apellido o DNI."],
+    answer: ["Entrá a Pasajeros → Nuevo pasajero.", "Completá sus datos y, abajo, elegí el paquete, la fecha, la habitación y con quién viaja.", "Si el DNI ya existe, te ofrezco abrir su ficha: no se crean duplicados.", "Revisá bien: después solo un socio puede corregir nombre, apellido o DNI."],
     links: [{ href: "/panel/pasajeros/nuevo", label: "Nuevo pasajero" }] },
   { id: "reserva", question: "¿Cómo hago una reserva?", keywords: ["reserva", "reservar", "nueva reserva", "familia", "acompanante", "titular"],
     answer: ["Entrá a Reservas → Nueva reserva y elegí la salida.", "Buscá cada pasajero por nombre o DNI y agregalo.", "Marcá quién es el titular y tocá Crear reserva.", "El precio se calcula solo."],

@@ -69,7 +69,7 @@ export default async function QuickQuote({ searchParams }: { searchParams: Promi
                 <div className="flex flex-wrap gap-2">
                   <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(message)}`}>Enviar por WhatsApp</a>
                   <Link className="btn-ghost" href={`/panel/interesados?interes=${encodeURIComponent(`${place}, ${formatDate(t.departure_date)}`)}`}>Anotar interesado</Link>
-                  {free > 0 && <Link className="btn-ghost" href="/panel/pasajeros/nuevo">Cargar pasajero</Link>}
+                  {free > 0 && <Link className="btn-ghost" href={`/panel/pasajeros/nuevo?salida=${t.id}`}>Cargar pasajero</Link>}
                 </div>
               </li>
             );

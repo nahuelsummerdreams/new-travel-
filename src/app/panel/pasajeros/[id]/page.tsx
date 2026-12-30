@@ -19,7 +19,7 @@ type Booking = {
 };
 
 export default async function PassengerPage({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ alta?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ alta?: string; interes?: string }>;
 }) {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
@@ -54,7 +54,8 @@ export default async function PassengerPage({ params, searchParams }: {
   if (history?.error) throw new Error("No se pudo leer el historial de pagos.");
   const team = activity ? await supabase.from("profiles").select("id, full_name") : null;
   const names = new Map(team?.data?.map((u) => [u.id, u.full_name]));
-  const created = (await searchParams).alta === "1";
+  const { alta, interes } = await searchParams;
+  const created = alta === "1";
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -63,6 +64,7 @@ export default async function PassengerPage({ params, searchParams }: {
         <h1 className="text-2xl font-semibold">{p.last_name}, {p.first_name}</h1>
         <p className="text-sm text-slate-500">DNI {p.dni}{p.archived_at ? " · Archivado" : ""}</p>
       </header>
+      {interes === "1" && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">El paquete quedó anotado en <Link className="font-semibold underline" href="/panel/interesados">Interesados</Link>. Cuando haya fecha, hacé la reserva.</p>}
       {created && (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
           <p>Pasajero registrado.</p>
