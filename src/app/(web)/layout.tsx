@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Assistant } from "@/components/assistant";
 import { DeveloperCredit } from "@/components/developer-credit";
 import { WhatsAppButton, priceNote } from "@/components/web";
+import { WebNav } from "@/components/web-nav";
 import { getSite } from "@/lib/public-data";
 
 // Publicar o despublicar desde el panel se ve al instante: no se guarda en caché.
@@ -14,7 +15,6 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const links = [["/", "Inicio"], ["/destinos", "Destinos"], ["/paquetes", "Paquetes"], ["/salidas", "Próximas salidas"], ["/ofertas", "Ofertas"], ["/nosotros", "Nosotros"], ["/contacto", "Contacto"]];
 
 export default async function WebLayout({ children }: { children: React.ReactNode }) {
   const site = await getSite();
@@ -26,9 +26,7 @@ export default async function WebLayout({ children }: { children: React.ReactNod
             <Image src="/logo.png" alt="" width={44} height={44} priority />
             <span className="text-brand-900">New <span className="text-accent-ink">Travel</span></span>
           </Link>
-          <nav aria-label="Sitio" className="flex max-w-full gap-4 overflow-x-auto py-1 text-sm font-medium whitespace-nowrap">
-            {links.map(([href, label]) => <Link key={href} href={href} className="text-slate-700 hover:text-brand-600">{label}</Link>)}
-          </nav>
+          <WebNav />
         </div>
       </header>
       <main className="flex-1">{children}</main>

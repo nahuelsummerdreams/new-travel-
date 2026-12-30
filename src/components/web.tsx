@@ -21,23 +21,23 @@ export function Photo({ path, alt, className }: { path?: string; alt: string; cl
     : <Scene destination={alt} className={className} />;
 }
 
-export function PackageCard({ p, next, number }: { p: PublicPackage; next?: PublicTrip; number: string | null }) {
+export function PackageCard({ p, next, number, big = false }: { p: PublicPackage; next?: PublicTrip; number: string | null; big?: boolean }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
-      <Link href={`/paquetes/${p.id}`} className="relative block aspect-[4/5] overflow-hidden">
-        <Photo path={p.photo_paths[0]} alt={p.destination} className="h-full w-full transition duration-500 group-hover:scale-105" />
+    <article className={`group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-2xl ${big ? "lg:col-span-2" : ""}`}>
+      <Link href={`/paquetes/${p.id}`} className={`relative block aspect-[4/5] overflow-hidden ${big ? "lg:aspect-auto lg:min-h-96 lg:flex-1" : ""}`}>
+        <Photo path={p.photo_paths[0]} alt={p.destination} className="absolute inset-0 h-full w-full transition duration-700 group-hover:scale-110" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
         {p.is_offer && <span className="absolute top-4 left-4 rounded-full bg-accent px-3 py-1 text-xs font-bold text-brand-900 uppercase">Oferta</span>}
         <div className="absolute right-5 bottom-5 left-5 text-white">
-          <h3 className="text-3xl font-bold tracking-tight">{p.destination}</h3>
+          <h3 className={`font-bold tracking-tight ${big ? "text-3xl lg:text-5xl" : "text-3xl"}`}>{p.destination}</h3>
           <p className="text-sm text-white/85">{p.name}{p.duration_days ? ` · ${p.duration_days} días` : ""}</p>
         </div>
       </Link>
-      <div className="flex flex-1 flex-col gap-3 p-5 text-sm">
+      <div className={`flex flex-col gap-3 p-5 text-sm ${big ? "" : "flex-1"}`}>
         {next && <p><span className="text-slate-500">Próxima salida</span> <strong>{formatDate(next.departure_date)}</strong></p>}
         {p.hotel && <p className="text-slate-600">{p.hotel}</p>}
         {p.included.length > 0 && <p className="text-slate-600">Incluye {p.included.slice(0, 3).join(", ").toLowerCase()}{p.included.length > 3 ? " y más" : ""}.</p>}
-        <p className="mt-auto pt-2">{p.reference_price == null ? <span className="font-semibold">Precio a consultar</span> : (
+        <p className="mt-auto pt-2">{p.reference_price == null ? <span className="font-semibold">Consultá precio y fechas</span> : (
           <><span className="text-slate-500">Desde</span> <span className="text-xl font-bold">{formatMoney(p.reference_price, p.currency)}</span> <span className="text-slate-500">{p.currency} por persona</span></>
         )}</p>
         <WhatsAppButton number={number} message={`Hola New Travel, quiero consultar por el paquete “${p.name}” (${p.destination}).`} className="w-full" />
@@ -46,18 +46,23 @@ export function PackageCard({ p, next, number }: { p: PublicPackage; next?: Publ
   );
 }
 
-export function PackageGrid({ packages, trips, number, empty }: { packages: PublicPackage[]; trips: PublicTrip[]; number: string | null; empty: string }) {
+export function PackageGrid({ packages, trips, number, empty, highlight = false }: { packages: PublicPackage[]; trips: PublicTrip[]; number: string | null; empty: string; highlight?: boolean }) {
   if (packages.length === 0) return <p className="rounded-2xl bg-white p-6 text-slate-600">{empty}</p>;
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {packages.map((p) => <PackageCard key={p.id} p={p} number={number} next={trips.find((t) => t.package_id === p.id && !t.sold_out)} />)}
+      {packages.map((p, i) => <PackageCard key={p.id} p={p} number={number} big={highlight && i === 0 && packages.length > 2} next={trips.find((t) => t.package_id === p.id && !t.sold_out)} />)}
     </div>
   );
 }
 
 export function TripList({ trips, packages, number }: { trips: PublicTrip[]; packages: PublicPackage[]; number: string | null }) {
   const byId = new Map(packages.map((p) => [p.id, p]));
-  if (trips.length === 0) return <p className="rounded-2xl bg-white p-6 text-slate-600">Estamos preparando las próximas fechas.</p>;
+  if (trips.length === 0) return (
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+      <p><strong className="block text-lg">Estamos preparando las próximas fechas.</strong><span className="text-slate-600">Escribinos y te avisamos apenas salgan.</span></p>
+      <WhatsAppButton number={number} label="Avisame cuando salgan" message="Hola New Travel, avisame cuando publiquen las próximas fechas. Me interesa: …" />
+    </div>
+  );
   return (
     <ul className="divide-y divide-slate-100 rounded-3xl bg-white px-5 shadow-sm ring-1 ring-black/5">
       {trips.map((t) => {

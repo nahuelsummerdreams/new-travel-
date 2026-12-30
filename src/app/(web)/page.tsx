@@ -29,10 +29,21 @@ export default async function Home() {
       </div>
       <Section title={packages.length === 0 ? "A dónde podés ir" : featured.length ? "Destacados" : "Destinos para elegir"}>
         {packages.length === 0 ? <Examples number={site.whatsapp} />
-          : <PackageGrid packages={(featured.length ? featured : packages)} trips={trips} number={site.whatsapp} empty="" />}
+          : <PackageGrid packages={(featured.length ? featured : packages)} trips={trips} number={site.whatsapp} empty="" highlight />}
         {packages.length > 0 && <p className="mt-5"><Link className="font-semibold text-brand-600 underline" href="/paquetes">Ver todos los paquetes</Link></p>}
       </Section>
       <Section title="¿Dónde queda cada destino?" intro="Tocá un punto del mapa y conocelo."><MapSection packages={packages} number={site.whatsapp} /></Section>
+      <section className="reveal mx-auto grid max-w-6xl items-center gap-8 px-5 py-14 md:grid-cols-2">
+        <div className="group relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl md:aspect-square">
+          <Image src="/fotos/playa.jpg" alt="Playa de arena dorada con palmeras y montañas al fondo" fill sizes="(max-width: 768px) 100vw, 560px" className="object-cover transition duration-700 group-hover:scale-105" />
+        </div>
+        <div>
+          <p className="text-xs font-bold tracking-[0.3em] text-accent-ink uppercase">Viajar en grupo</p>
+          <h2 className="mt-3 text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl">Vos armá la valija.<br />Del resto hablamos.</h2>
+          <p className="mt-4 max-w-md text-lg text-slate-600">Contanos a dónde querés ir, cuándo y con quién. Te respondemos con las opciones y lo que incluye cada una.</p>
+          <WhatsAppButton number={site.whatsapp} message="Hola New Travel, quiero armar un viaje." label="Hablar por WhatsApp" className="mt-6" />
+        </div>
+      </section>
       <Section title="Próximas salidas" intro="Fechas abiertas para sumarte.">
         <TripList trips={trips.slice(0, 5)} packages={packages} number={site.whatsapp} />
         {trips.length > 5 && <p className="mt-4"><Link className="font-semibold text-brand-600 underline" href="/salidas">Ver todas las salidas</Link></p>}
