@@ -5,11 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { findTopic, panelTopics, suggestions, webTopics, type Topic } from "@/lib/assistant";
+import { sectionAt, sectionsFor, sectionTopic } from "@/lib/sections";
 import { whatsappLink } from "@/lib/site";
 
 export function Assistant({ area, isAdmin = false, whatsapp = null, name }: { area: "web" | "panel"; isAdmin?: boolean; whatsapp?: string | null; name?: string }) {
-  const topics = area === "web" ? webTopics : panelTopics.filter((t) => isAdmin || !t.adminOnly);
+  const own = area === "web" ? webTopics : panelTopics.filter((t) => isAdmin || !t.adminOnly);
+  const guide = area === "panel" ? sectionsFor(isAdmin).map(sectionTopic) : [];
+  const topics = [...own, ...guide];
   const path = usePathname();
+  const [all, setAll] = useState(false);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [log, setLog] = useState<{ asked: string; topic: Topic | null }[]>([]);
@@ -18,7 +22,7 @@ export function Assistant({ area, isAdmin = false, whatsapp = null, name }: { ar
   const [welcome, setWelcome] = useState(false);
   useEffect(() => {
     if (area !== "panel" || path !== "/panel" || sessionStorage.getItem("nt-bienvenida")) return;
-    const timer = setTimeout(() => setWelcome(true), 900);
+    const timer = setTimeout(() => setWelcome(true), 4200);
     return () => clearTimeout(timer);
   }, [area, path]);
   const seen = () => { setWelcome(false); sessionStorage.setItem("nt-bienvenida", "1"); };
@@ -42,7 +46,7 @@ export function Assistant({ area, isAdmin = false, whatsapp = null, name }: { ar
             </div>
           </div>
         )}
-        <button type="button" data-tour="asistente" onClick={() => { seen(); setOpen(true); }} aria-label="Abrir New Asistente Digital"
+        <button type="button" data-tour="asistente" onClick={() => { seen(); setOpen(true); }} aria-label="Abrir New Asistente"
           className={`fixed right-4 ${position} z-40 flex items-center gap-2 rounded-full bg-brand-900 p-1.5 text-sm font-bold text-white shadow-xl transition hover:scale-105 active:scale-95 sm:pr-4 print:hidden`}>
           {avatar(44)} <span className="hidden sm:inline">Asistente</span>
         </button>
@@ -50,10 +54,10 @@ export function Assistant({ area, isAdmin = false, whatsapp = null, name }: { ar
     );
   }
   return (
-    <section role="dialog" aria-label="New Asistente Digital" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+    <section role="dialog" aria-label="New Asistente" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
       className="fixed right-3 bottom-3 z-50 flex max-h-[80vh] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl bg-white text-sm text-slate-800 shadow-2xl ring-1 ring-black/10 print:hidden">
       <header className="flex items-center justify-between bg-brand-900 px-4 py-3 text-white">
-        <div className="flex items-center gap-3">{avatar(40)}<p className="font-bold">New Asistente Digital<span className="block text-xs font-normal text-brand-100">Guía automática</span></p></div>
+        <div className="flex items-center gap-3">{avatar(40)}<p className="font-bold">New Asistente<span className="block text-xs font-normal text-brand-100">Guía automática</span></p></div>
         <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar asistente" className="text-xl">×</button>
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
@@ -75,8 +79,27 @@ export function Assistant({ area, isAdmin = false, whatsapp = null, name }: { ar
             </div>
           </div>
         ))}
+        {area === "panel" && (() => {
+          const here = sectionAt(path);
+          return here && log.length === 0 ? (
+            <div className="rounded-2xl border border-brand-500/30 p-3">
+              <p className="text-xs font-bold text-accent uppercase">Estás en {here.title}</p>
+              <p>{here.text}</p><p className="mt-1 text-slate-500">{here.how}</p>
+            </div>
+          ) : null;
+        })()}
+        {area === "panel" && (
+          <div>
+            <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="text-xs font-bold text-brand-600 underline">{all ? "Ocultar secciones" : "Explicame cada sección"}</button>
+            {all && (
+              <div className="pop mt-2 grid grid-cols-2 gap-1.5">
+                {guide.map((t) => <button key={t.id} type="button" onClick={() => { ask(t.question, t); setAll(false); }} className="rounded-lg bg-slate-100 px-2 py-2 text-left text-xs font-semibold hover:bg-brand-100">{t.question.slice("¿Para qué sirve ".length, -1)}</button>)}
+              </div>
+            )}
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
-          {suggestions(topics, path).map((t) => (
+          {suggestions(own, path).map((t) => (
             <button key={t.id} type="button" onClick={() => ask(t.question, t)} className="rounded-full border border-brand-500/40 px-3 py-1 text-left text-xs font-medium text-brand-600 hover:bg-brand-50">{t.question}</button>
           ))}
         </div>

@@ -7,6 +7,7 @@ import { DeveloperCredit } from "@/components/developer-credit";
 import { Brand } from "@/components/brand";
 import { Sidebar } from "@/components/sidebar";
 import { Tour } from "@/components/tour";
+import { Welcome } from "@/components/welcome";
 import { requireProfile } from "@/lib/auth";
 import { isDemo } from "@/lib/demo";
 import { navigationFor, roleLabel } from "@/lib/roles";
@@ -45,6 +46,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       </main>
       <Assistant area="panel" isAdmin={profile.role === "admin"} name={profile.full_name.split(" ")[0]} />
       <Tour isAdmin={profile.role === "admin"} />
+      <Welcome name={profile.full_name.split(" ")[0]} role={roleLabel[profile.role]} demo={demo} />
     </div>
   );
 }

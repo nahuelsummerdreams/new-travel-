@@ -59,3 +59,17 @@ body { @apply bg-canvas text-slate-800 antialiased; }
 
 /* En el celular, con letra de 16px el teléfono no hace zoom al tocar un campo. */
 @media (max-width: 640px) { .input { font-size: 16px; } .btn, .btn-ghost { min-height: 2.75rem; } }
+
+/* Bienvenida: anillos, avión y barra de avance. */
+.welcome { background-image: radial-gradient(circle at 50% 35%, rgb(35 134 75 / .55), transparent 60%); }
+.welcome-ring { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid var(--color-accent); opacity: 0; }
+.welcome-plane { position: absolute; top: 18%; left: -10%; font-size: 2.5rem; color: var(--color-accent); opacity: 0; }
+.welcome-bar { position: absolute; bottom: 0; left: 0; height: 4px; width: 100%; background: var(--color-accent); transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-ring { animation: welcome-ring 1.8s ease-out infinite; }
+  .welcome-plane { animation: welcome-plane 2.8s ease-in-out .2s both; }
+  .welcome-bar { animation: welcome-bar 3.4s linear both; }
+}
+@keyframes welcome-ring { from { transform: scale(1); opacity: .8; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes welcome-plane { 0% { left: -10%; top: 30%; opacity: 0; } 20% { opacity: 1; } 100% { left: 108%; top: 8%; opacity: 0; } }
+@keyframes welcome-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }

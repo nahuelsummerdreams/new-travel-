@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertList, Kpi, WeekChart } from "@/components/dashboard";
 import { Greeting } from "@/components/greeting";
+import { QuickActions } from "@/components/quick-actions";
 import { MonthSchedule } from "@/components/month-schedule";
 import { GrowthChart } from "@/components/growth-chart";
 import { actionLabel, tableLabel } from "@/lib/audit";
@@ -114,11 +115,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Greeting name={profile.full_name.split(" ")[0]} initial={new Date().toISOString()} />
           <p className="text-sm text-slate-500">{isAdmin ? "Visión general" : `Tu operación de hoy, ${profile.full_name.split(" ")[0]}`} · {label("mes", today)}</p>
         </div>
-        <div className="flex gap-2">
-          <Link data-tour="nuevo" className="btn-ghost max-sm:hidden" href="/panel/pasajeros/nuevo">Nuevo pasajero</Link>
-          <Link className="btn max-sm:hidden" href="/panel/reservas/nueva">Nueva reserva</Link>
-        </div>
       </header>
+
+      <QuickActions isAdmin={isAdmin} />
 
       <section data-tour="indicadores" aria-label="Indicadores" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{kpis}</section>
 

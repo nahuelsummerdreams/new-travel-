@@ -1,4 +1,4 @@
-/** New Asistente Digital: guía con respuestas escritas. No usa servicios externos ni lee datos de pasajeros. */
+/** New Asistente: guía con respuestas escritas. No usa servicios externos ni lee datos de pasajeros. */
 export type Topic = {
   id: string; question: string; keywords: string[]; answer: string[];
   links?: { href: string; label: string }[]; adminOnly?: boolean; whatsapp?: string;

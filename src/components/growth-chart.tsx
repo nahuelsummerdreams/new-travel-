@@ -41,7 +41,7 @@ export function GrowthChart({ series }: { series: Month[] }) {
             <button key={k} type="button" aria-pressed={metric === k} onClick={() => setMetric(k)}
               className={`min-w-0 rounded-xl border p-3 text-left transition hover:border-brand-500 ${metric === k ? "border-brand-500 bg-brand-50 ring-1 ring-brand-500" : "border-slate-200"}`}>
               <span className="block text-sm text-slate-500">{metrics[k].label}</span>
-              <span className="block truncate text-xl font-bold tabular-nums">{cur ? formatMoney(c.total, cur).replace(/,00$/, "") : c.total}</span>
+              <span className="block truncate text-base font-bold tracking-tight tabular-nums sm:text-xl">{cur ? formatMoney(c.total, cur).replace(/,00$/, "") : c.total}</span>
               <span className={`block text-xs font-semibold ${c.change === null ? "text-slate-500" : c.change >= 0 ? "text-brand-600" : "text-red-700"}`}>
                 {c.change === null ? "Sin base para comparar" : `${c.change >= 0 ? "▲" : "▼"} ${Math.abs(c.change)}%`}</span>
               <span aria-hidden className="mt-2 flex h-9 items-end gap-0.5 border-b border-slate-200">
