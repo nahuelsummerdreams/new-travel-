@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/fields";
+import { MonthGrid } from "@/components/month-grid";
 import { MonthSchedule, shortDate } from "@/components/month-schedule";
 import { requireProfile } from "@/lib/auth";
 import { addDays, isIsoDate, label, shift } from "@/lib/calendar";
@@ -15,9 +16,10 @@ type Trip = {
   hotel: string | null; transport: string | null; packages: { destinations: { name: string } };
 };
 
-export default async function Schedule({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
+export default async function Schedule({ searchParams }: { searchParams: Promise<{ mes?: string; vista?: string }> }) {
   const profile = await requireProfile();
-  const { mes } = await searchParams;
+  const { mes, vista } = await searchParams;
+  const view = vista === "linea" ? "linea" : "mes";
   const today = todayInArgentina();
   const start = mes && isIsoDate(`${mes}-01`) ? `${mes}-01` : `${today.slice(0, 7)}-01`;
   const next = shift("mes", start, 1);
@@ -49,17 +51,28 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
         </div>
         <div className="flex flex-wrap gap-2">
           <nav aria-label="Mes" className="flex gap-1">
-            <Link className="btn-ghost" href={`/panel/cronograma?mes=${shift("mes", start, -1).slice(0, 7)}`} aria-label="Mes anterior">←</Link>
-            <Link className="btn-ghost" href="/panel/cronograma">Este mes</Link>
-            <Link className="btn-ghost" href={`/panel/cronograma?mes=${next.slice(0, 7)}`} aria-label="Mes siguiente">→</Link>
+            <Link className="btn-ghost" href={`/panel/cronograma?vista=${view}&mes=${shift("mes", start, -1).slice(0, 7)}`} aria-label="Mes anterior">←</Link>
+            <Link className="btn-ghost" href={`/panel/cronograma?vista=${view}`}>Este mes</Link>
+            <Link className="btn-ghost" href={`/panel/cronograma?vista=${view}&mes=${next.slice(0, 7)}`} aria-label="Mes siguiente">→</Link>
           </nav>
           <Link className="btn-ghost" href={`/panel/calendario?fecha=${start}`}>Ver calendario</Link>
           {profile.role === "admin" && <Link className="btn" href="/panel/salidas/nueva">Cargar salida</Link>}
         </div>
       </header>
 
-      <MonthSchedule start={start} end={end} today={today} isAdmin={profile.role === "admin"} activities={itinerary?.data ?? []}
-        trips={trips.map((t) => ({ ...t, label: t.packages.destinations.name, occupied: occupied.get(t.id) ?? 0 }))} />
+      <nav aria-label="Vista del cronograma" className="inline-flex gap-1 rounded-2xl bg-slate-200/70 p-1">
+        {([["mes", "Mes"], ["linea", "Línea de tiempo"]] as const).map(([v, l]) => (
+          <Link key={v} href={`/panel/cronograma?vista=${v}&mes=${start.slice(0, 7)}`} aria-current={view === v ? "page" : undefined}
+            className={`rounded-xl px-5 py-2 text-sm font-bold transition ${view === v ? "bg-brand-900 text-white shadow" : "text-slate-600 hover:bg-white"}`}>{l}</Link>
+        ))}
+      </nav>
+
+      {view === "linea" ? (
+  <MonthSchedule start={start} end={end} today={today} isAdmin={profile.role === "admin"} activities={itinerary?.data ?? []}
+          trips={trips.map((t) => ({ ...t, label: t.packages.destinations.name, occupied: occupied.get(t.id) ?? 0 }))} />
+      ) : (
+        <MonthGrid start={start} today={today} trips={trips.map((t) => ({ ...t, label: t.packages.destinations.name, occupied: occupied.get(t.id) ?? 0 }))} />
+      )}
 
       {trips.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Salidas del mes">

@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/format";
 
 export type ScheduleTrip = { id: string; label: string; name: string; departure_date: string; return_date: string; status: TripStatus; capacity: number; occupied: number };
 
-const color: Record<TripStatus, string> = {
+export const statusColor: Record<TripStatus, string> = {
   draft: "bg-slate-300 text-slate-800", preparing: "bg-warn text-brand-900", confirmed: "bg-brand-500 text-white",
   in_progress: "bg-brand-900 text-white", finished: "bg-slate-200 text-slate-600", cancelled: "bg-red-100 text-red-800",
 };
@@ -25,14 +25,14 @@ export function MonthSchedule({ start, end, today, trips, activities = [], isAdm
 
   return (
     <section className="card !p-0" aria-label="Línea de tiempo del mes">
-      <div className="overflow-x-auto">
-        <div className="min-w-[52rem]">
+      <div>
+        <div>
           <div className="flex border-b border-slate-200">
-            <div className="sticky left-0 z-10 w-44 shrink-0 bg-white px-3 py-2 text-xs font-semibold text-slate-500">Salida</div>
+            <div className="w-20 shrink-0 px-2 py-2 text-xs font-semibold text-slate-500 md:w-40 md:px-3">Salida</div>
             <div className="grid flex-1" style={columns}>
               {month.map((d) => (
-                <div key={d} className={`py-1 text-center text-[11px] leading-tight ${weekend(d) ? "bg-slate-100" : ""} ${d === today ? "!bg-brand-900 font-bold text-white" : "text-slate-500"}`}>
-                  {letter(d)}<span className="block font-semibold tabular-nums">{Number(d.slice(8))}</span>
+                <div key={d} className={`min-w-0 py-1 text-center text-[11px] leading-tight ${weekend(d) ? "bg-slate-100" : ""} ${d === today ? "!bg-brand-900 font-bold text-white" : "text-slate-500"}`}>
+                  <span className="max-md:hidden">{letter(d)}</span><span className={`block font-semibold tabular-nums ${[1, 8, 15, 22, 29].includes(Number(d.slice(8))) ? "" : "max-md:invisible"}`}>{Number(d.slice(8))}</span>
                 </div>
               ))}
             </div>
@@ -45,7 +45,7 @@ export function MonthSchedule({ start, end, today, trips, activities = [], isAdm
                 const pos = bar(start, month.length, t.departure_date, t.return_date)!;
                 return (
                   <li key={t.id} className="flex border-b border-slate-100 last:border-0">
-                    <Link href={`/panel/salidas/${t.id}`} className="sticky left-0 z-10 w-44 shrink-0 bg-white px-3 py-2 text-sm hover:text-brand-600">
+                    <Link href={`/panel/salidas/${t.id}`} className="w-20 shrink-0 px-2 py-2 text-xs hover:text-brand-600 md:w-40 md:px-3 md:text-sm">
                       <span className="block truncate font-semibold">{t.label}</span>
                       <span className="block text-xs text-slate-500 tabular-nums">{t.occupied}/{t.capacity} pasajeros</span>
                     </Link>
@@ -54,9 +54,9 @@ export function MonthSchedule({ start, end, today, trips, activities = [], isAdm
                         {month.map((d) => <span key={d} className={`border-l border-slate-100 ${weekend(d) ? "bg-slate-50" : ""} ${d === today ? "!bg-brand-100" : ""}`} />)}
                       </div>
                       <Link href={`/panel/salidas/${t.id}`} title={`${t.name}: ${formatDate(t.departure_date)} al ${formatDate(t.return_date)} · ${tripStatus[t.status]}`}
-                        className={`absolute top-3 h-8 overflow-hidden px-2 text-xs leading-8 font-semibold whitespace-nowrap shadow-sm transition hover:brightness-110 ${color[t.status]} ${t.departure_date >= start ? "rounded-l-full" : ""} ${t.return_date <= end ? "rounded-r-full" : ""}`}
+                        className={`absolute top-3 h-8 overflow-hidden px-2 text-xs leading-8 font-semibold whitespace-nowrap shadow-sm transition hover:brightness-110 ${statusColor[t.status]} ${t.departure_date >= start ? "rounded-l-full" : ""} ${t.return_date <= end ? "rounded-r-full" : ""}`}
                         style={{ left: `${pos.left}%`, width: `${pos.width}%` }}>
-                        {shortDate(t.departure_date)} → {shortDate(t.return_date)}
+                        <span className="max-md:sr-only">{shortDate(t.departure_date)} → {shortDate(t.return_date)}</span>
                       </Link>
                       {activities.filter((a) => a.trip_id === t.id && month.includes(a.activity_date)).map((a, i) => (
                         <span key={i} title={`${formatDate(a.activity_date)}: ${a.title}`} className="absolute bottom-1 size-1.5 rounded-full bg-brand-900"
@@ -71,7 +71,7 @@ export function MonthSchedule({ start, end, today, trips, activities = [], isAdm
         </div>
       </div>
       <p className="flex flex-wrap gap-4 border-t border-slate-100 px-4 py-2 text-xs text-slate-500">
-        {legend.map((s) => <span key={s} className="flex items-center gap-1.5"><i className={`inline-block size-3 rounded-full ${color[s].split(" ")[0]}`} />{tripStatus[s]}</span>)}
+        {legend.map((s) => <span key={s} className="flex items-center gap-1.5"><i className={`inline-block size-3 rounded-full ${statusColor[s].split(" ")[0]}`} />{tripStatus[s]}</span>)}
         <span className="flex items-center gap-1.5"><i className="inline-block size-1.5 rounded-full bg-brand-900" />Actividad del viaje</span>
       </p>
     </section>

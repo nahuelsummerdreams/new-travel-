@@ -23,7 +23,7 @@ export function Welcome({ name, role, demo }: { name: string; role: string; demo
   }, [name, role, leave]);
 
   if (state === "off") return null;
-  const title = demo ? "Hola, te damos la bienvenida" : name === "Cristian" ? "Hola, bienvenido Cristian" : `Hola, te damos la bienvenida, ${name}`;
+  const title = name === "Cristian" ? "Hola, bienvenido Cristian" : demo ? "Hola, te damos la bienvenida" : `Hola, te damos la bienvenida, ${name}`;
   return (
     <div role="status" aria-label="Bienvenida" onClick={leave} onKeyDown={leave}
       className={`welcome fixed inset-0 z-[70] grid cursor-pointer place-items-center overflow-hidden bg-brand-900 p-6 text-center text-white transition-opacity duration-500 print:hidden ${state === "leaving" ? "pointer-events-none opacity-0" : ""}`}>

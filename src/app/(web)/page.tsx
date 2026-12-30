@@ -2,7 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { PackageGrid, Section, TripList, WhatsAppButton } from "@/components/web";
 import { MapSection } from "@/components/map-section";
+import { TripBuilder } from "@/components/trip-builder";
 import { TripFinder } from "@/components/trip-finder";
+import { photoFor } from "@/lib/destinations";
+import { photoUrl } from "@/lib/site";
 import { Examples, Faq, Services, Steps, TripSearch, Worries } from "@/components/web-home";
 import { getPackages, getSite, getTrips } from "@/lib/public-data";
 import { searchOptions } from "@/lib/search-options";
@@ -32,6 +35,11 @@ export default async function Home() {
           : <PackageGrid packages={(featured.length ? featured : packages)} trips={trips} number={site.whatsapp} empty="" highlight />}
         {packages.length > 0 && <p className="mt-5"><Link className="font-semibold text-brand-600 underline" href="/paquetes">Ver todos los paquetes</Link></p>}
       </Section>
+      {packages.length > 0 && (
+        <Section title="Armá tu viaje en 4 toques" intro="Elegí y mirá cómo queda. Te respondemos con las opciones reales.">
+          <TripBuilder number={site.whatsapp} places={[...new Map(packages.map((p) => [p.destination, { name: p.destination, photo: p.photo_paths[0] ? photoUrl(p.photo_paths[0]) : photoFor(p.destination)?.src }])).values()]} />
+        </Section>
+      )}
       <Section title="¿Dónde queda cada destino?" intro="Tocá un punto del mapa y conocelo."><MapSection packages={packages} number={site.whatsapp} /></Section>
       <section className="reveal mx-auto grid max-w-6xl items-center gap-8 px-5 py-14 md:grid-cols-2">
         <div className="group relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl md:aspect-square">
