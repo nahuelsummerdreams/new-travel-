@@ -5,6 +5,8 @@ import { Assistant } from "@/components/assistant";
 import { DeveloperCredit } from "@/components/developer-credit";
 import { WhatsAppButton, priceNote } from "@/components/web";
 import { WebNav } from "@/components/web-nav";
+import { Tour } from "@/components/tour";
+import { FavoritesBar, ScrollHelpers } from "@/components/web-extras";
 import { getSite } from "@/lib/public-data";
 
 // Publicar o despublicar desde el panel se ve al instante: no se guarda en caché.
@@ -38,9 +40,11 @@ export default async function WebLayout({ children }: { children: React.ReactNod
         </div>
       </footer>
       <Assistant area="web" whatsapp={site.whatsapp} />
+      <Tour area="web" />
+      <ScrollHelpers />
+      <FavoritesBar number={site.whatsapp} />
       {site.whatsapp && (
-        <WhatsAppButton number={site.whatsapp} message="Hola New Travel, quiero consultar por un viaje." label="WhatsApp"
-          className="fixed right-4 bottom-4 z-30 shadow-xl" />
+        <span data-tour="w-whatsapp" className="fixed right-4 bottom-4 z-30"><WhatsAppButton number={site.whatsapp} message="Hola New Travel, quiero consultar por un viaje." label="WhatsApp" className="shadow-xl" /></span>
       )}
     </div>
   );

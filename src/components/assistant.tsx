@@ -21,7 +21,7 @@ export function Assistant({ area, isAdmin = false, whatsapp = null, name }: { ar
   // Bienvenida una sola vez por visita, solo en el inicio del panel.
   const [welcome, setWelcome] = useState(false);
   useEffect(() => {
-    if (area !== "panel" || path !== "/panel" || sessionStorage.getItem("nt-bienvenida")) return;
+    if (path !== (area === "web" ? "/" : "/panel") || sessionStorage.getItem("nt-bienvenida")) return;
     const timer = setTimeout(() => setWelcome(true), 4200);
     return () => clearTimeout(timer);
   }, [area, path]);
@@ -37,16 +37,16 @@ export function Assistant({ area, isAdmin = false, whatsapp = null, name }: { ar
   if (!open) {
     return (
       <>
-        {welcome && path === "/panel" && (
+        {welcome && path === (area === "web" ? "/" : "/panel") && (
           <div role="status" className="slide-in fixed right-3 bottom-36 z-40 w-[min(20rem,calc(100vw-1.5rem))] rounded-3xl rounded-br-sm bg-white p-4 text-sm text-slate-800 shadow-2xl ring-1 ring-black/10 lg:bottom-20 print:hidden">
-            <div className="flex items-start gap-3">{avatar(40)}<p><strong className="block">¡Hola, {name}! Te doy la bienvenida.</strong>Soy tu asistente. ¿Te muestro cómo funciona el sistema?</p></div>
+            <div className="flex items-start gap-3">{avatar(40)}<p><strong className="block">¡Hola{name ? `, ${name}` : ""}! Te doy la bienvenida{area === "web" ? " a New Travel" : ""}.</strong>{area === "web" ? "Soy tu asistente. ¿Te muestro cómo encontrar tu viaje?" : "Soy tu asistente. ¿Te muestro cómo funciona el sistema?"}</p></div>
             <div className="mt-3 flex gap-2">
-              <button type="button" className="btn flex-1" onClick={tour}>Ver tutorial</button>
+              <button type="button" className="btn flex-1" onClick={tour}>{area === "web" ? "Recorrer la página" : "Ver tutorial"}</button>
               <button type="button" className="btn-ghost" onClick={seen}>Ahora no</button>
             </div>
           </div>
         )}
-        <button type="button" data-tour="asistente" onClick={() => { seen(); setOpen(true); }} aria-label="Abrir New Asistente"
+        <button type="button" data-tour={area === "web" ? "w-asistente" : "asistente"} onClick={() => { seen(); setOpen(true); }} aria-label="Abrir New Asistente"
           className={`fixed right-4 ${position} z-40 flex items-center gap-2 rounded-full bg-brand-900 p-1.5 text-sm font-bold text-white shadow-xl transition hover:scale-105 active:scale-95 sm:pr-4 print:hidden`}>
           {avatar(44)} <span className="hidden sm:inline">Asistente</span>
         </button>
@@ -62,7 +62,7 @@ export function Assistant({ area, isAdmin = false, whatsapp = null, name }: { ar
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         <p className="rounded-2xl rounded-tl-sm bg-slate-100 p-3">{area === "web" ? "¡Hola! Te ayudo a encontrar tu viaje. ¿Qué querés saber?" : `¡Hola${name ? `, ${name}` : ""}! Te explico cómo usar el panel. ¿Qué querés hacer?`}</p>
-        {area === "panel" && <button type="button" onClick={tour} className="btn w-full">▶ Ver tutorial guiado</button>}
+        <button type="button" onClick={tour} className="btn w-full">▶ {area === "web" ? "Recorrer la página" : "Ver tutorial guiado"}</button>
         {log.map((m, i) => (
           <div key={i} className="space-y-2">
             <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-brand-600 px-3 py-2 text-white">{m.asked}</p>

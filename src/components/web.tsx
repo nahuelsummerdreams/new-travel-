@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FavoriteButton } from "@/components/web-extras";
 import { destinationInfo } from "@/lib/destination-info";
 import { photoFor } from "@/lib/destinations";
 import { Scene } from "@/components/scene";
@@ -24,7 +25,8 @@ export function Photo({ path, alt, className }: { path?: string; alt: string; cl
 
 export function PackageCard({ p, next, number, big = false }: { p: PublicPackage; next?: PublicTrip; number: string | null; big?: boolean }) {
   return (
-    <article className={`group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-2xl ${big ? "lg:col-span-2" : ""}`}>
+    <article className={`group relative flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-2xl ${big ? "lg:col-span-2" : ""}`}>
+      <FavoriteButton name={p.destination} />
       <Link href={`/paquetes/${p.id}`} className={`relative block aspect-[4/5] overflow-hidden ${big ? "lg:aspect-auto lg:min-h-96 lg:flex-1" : ""}`}>
         <Photo path={p.photo_paths[0]} alt={p.destination} className="absolute inset-0 h-full w-full transition duration-700 group-hover:scale-110" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
@@ -94,9 +96,9 @@ export function TripList({ trips, packages, number }: { trips: PublicTrip[]; pac
   );
 }
 
-export function Section({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
+export function Section({ title, intro, tour, children }: { title: string; intro?: string; tour?: string; children: React.ReactNode }) {
   return (
-    <section className="reveal mx-auto max-w-6xl px-5 py-14">
+    <section data-tour={tour} className="reveal mx-auto max-w-6xl scroll-mt-20 px-5 py-14">
       <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
       {intro && <p className="mt-2 max-w-xl text-slate-600">{intro}</p>}
       <div className="mt-8">{children}</div>

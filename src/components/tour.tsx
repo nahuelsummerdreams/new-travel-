@@ -3,8 +3,8 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 
-type Step = { target?: string; title: string; text: string; adminOnly?: boolean };
-const steps: Step[] = [
+export type Step = { target?: string; title: string; text: string; adminOnly?: boolean };
+const panelSteps: Step[] = [
   { title: "Te doy la bienvenida", text: "En un minuto te muestro lo principal. Podés salir cuando quieras." },
   { target: "menu", title: "El menú", text: "Desde acá vas a todas las secciones. En el celular está abajo, al alcance del pulgar." },
   { target: "nuevo", title: "Accesos rápidos", text: "Los botones grandes: cargar, consultar y cobrar en un toque." },
@@ -16,24 +16,35 @@ const steps: Step[] = [
   { target: "asistente", title: "Tu asistente", text: "Cuando tengas una duda, tocá este botón. Desde ahí podés repetir este tutorial." },
 ];
 
+const webSteps: Step[] = [
+  { title: "Te doy la bienvenida a New Travel", text: "Te muestro en un minuto cómo encontrar tu viaje. Podés salir cuando quieras." },
+  { target: "w-buscar", title: "Buscá tu salida", text: "Elegí destino y mes para ver las fechas disponibles." },
+  { target: "w-armar", title: "Armá tu viaje", text: "Elegí destino, cuántos son y cuándo. Nos llega todo armado por WhatsApp." },
+  { target: "w-destinos", title: "Destinos", text: "Tocá el corazón para guardar los que te gusten y consultarlos juntos." },
+  { target: "w-antes", title: "Antes de viajar", text: "Documentos a tener en cuenta y una lista para armar la valija." },
+  { target: "w-whatsapp", title: "Hablá con nosotros", text: "Cuando quieras, escribinos directo desde este botón." },
+  { target: "w-asistente", title: "Tu asistente", text: "Si tenés dudas, tocá acá. También podés repetir este recorrido." },
+];
+
 const visible = (target?: string) => target
   ? [...document.querySelectorAll<HTMLElement>(`[data-tour="${target}"]`)].find((e) => e.getClientRects().length > 0 && e.offsetHeight > 0)
   : undefined;
 
 /** Recorrido guiado: ilumina cada parte de la pantalla y la explica. */
-export function Tour({ isAdmin }: { isAdmin: boolean }) {
+export function Tour({ isAdmin = false, area = "panel" }: { isAdmin?: boolean; area?: "panel" | "web" }) {
   const router = useRouter();
   const path = usePathname();
-  const list = steps.filter((s) => isAdmin || !s.adminOnly);
+  const home = area === "web" ? "/" : "/panel";
+  const list = (area === "web" ? webSteps : panelSteps).filter((s) => isAdmin || !s.adminOnly);
   const [index, setIndex] = useState<number | null>(null);
   const [box, setBox] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const step = index === null ? null : list[index];
 
   useEffect(() => {
-    const start = () => { if (path !== "/panel") router.push("/panel"); setIndex(0); };
+    const start = () => { if (path !== home) router.push(home); setIndex(0); };
     window.addEventListener("nt-tutorial", start);
     return () => window.removeEventListener("nt-tutorial", start);
-  }, [path, router]);
+  }, [path, router, home]);
 
   useLayoutEffect(() => {
     if (!step) return;
@@ -42,7 +53,9 @@ export function Tour({ isAdmin }: { isAdmin: boolean }) {
       const r = el?.getBoundingClientRect();
       setBox(r ? { top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12 } : null);
     };
-    visible(step.target)?.scrollIntoView({ block: "center" });
+    const target = visible(step.target);
+    // Lo que no entra en la pantalla se muestra desde arriba.
+    target?.scrollIntoView({ block: target.offsetHeight > window.innerHeight * 0.55 ? "start" : "center", behavior: "instant" });
     place();
     const timer = setInterval(place, 250);
     return () => clearInterval(timer);

@@ -29,19 +29,19 @@ export default async function Home() {
           <p className="text-sm font-semibold tracking-[0.3em] uppercase lg:text-accent">Nuevas experiencias</p>
           <h1 className="mt-3 max-w-xl text-5xl leading-[1.05] font-bold tracking-tight sm:text-7xl">{site.content.hero_title || (trips.length ? "Tu próximo viaje ya tiene fecha." : "Tu próximo viaje empieza acá.")}</h1>
           <p className="mt-4 mb-8 max-w-md text-lg text-white/85">{site.content.hero_subtitle || "Elegí el destino, mirá las salidas y viajá en grupo."}</p>
-          <div className="max-w-xl"><TripSearch {...searchOptions(packages, trips)} /></div>
+          <div data-tour="w-buscar" className="max-w-xl"><TripSearch {...searchOptions(packages, trips)} /></div>
         </div>
       </section>
       <div className="reveal mx-auto max-w-6xl px-5 pt-14">
         <TripFinder number={site.whatsapp} withTrips={searchOptions(packages, trips).destinations} />
       </div>
-      <Section title={packages.length === 0 ? "A dónde podés ir" : featured.length ? "Destacados" : "Destinos para elegir"}>
+      <Section tour="w-destinos" title={packages.length === 0 ? "A dónde podés ir" : featured.length ? "Destacados" : "Destinos para elegir"}>
         {packages.length === 0 ? <Examples number={site.whatsapp} />
           : <PackageGrid packages={(featured.length ? featured : packages)} trips={trips} number={site.whatsapp} empty="" highlight />}
         {packages.length > 0 && <p className="mt-5"><Link className="font-semibold text-brand-600 underline" href="/paquetes">Ver todos los paquetes</Link></p>}
       </Section>
       {packages.length > 0 && (
-        <Section title="Armá tu viaje en 4 toques" intro="Elegí y mirá cómo queda. Te respondemos con las opciones reales.">
+        <Section tour="w-armar" title="Armá tu viaje en 4 toques" intro="Elegí y mirá cómo queda. Te respondemos con las opciones reales.">
           <TripBuilder number={site.whatsapp} places={[...new Map(packages.map((p) => [p.destination, { name: p.destination, photo: p.photo_paths[0] ? photoUrl(p.photo_paths[0]) : photoFor(p.destination)?.src }])).values()]} />
         </Section>
       )}
@@ -64,7 +64,7 @@ export default async function Home() {
       <Section title="Qué hacemos por vos"><Services /></Section>
       <Worries />
       <Section title="Reservar es simple"><Steps /></Section>
-      <Section title="Antes de viajar" intro="Lo que conviene tener en cuenta para no llevarte sorpresas."><BeforeYouGo /></Section>
+      <Section tour="w-antes" title="Antes de viajar" intro="Lo que conviene tener en cuenta para no llevarte sorpresas."><BeforeYouGo /></Section>
       <Section title="Preguntas frecuentes"><Faq /></Section>
       <section className="mx-auto mb-16 max-w-6xl px-5">
         <div className="rounded-[2rem] bg-gradient-to-br from-brand-500 to-brand-900 px-6 py-12 text-center text-white">
