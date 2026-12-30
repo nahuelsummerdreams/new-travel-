@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertList, Kpi, Timeline, WeekChart } from "@/components/dashboard";
+import { AlertList, Kpi, WeekChart } from "@/components/dashboard";
+import { MonthSchedule } from "@/components/month-schedule";
 import { GrowthChart } from "@/components/growth-chart";
 import { actionLabel, tableLabel } from "@/lib/audit";
 import { requireProfile } from "@/lib/auth";
-import { addDays, label, shift } from "@/lib/calendar";
+import { effectiveTripStatus, type TripStatus } from "@/lib/catalog";
+import { addDays, isIsoDate, label, shift } from "@/lib/calendar";
 import { change, lastSevenDays } from "@/lib/dashboard";
 import { formatDate, formatDateTime, formatMoney, todayInArgentina, type Currency } from "@/lib/format";
 import type { Month } from "@/lib/growth";
@@ -19,9 +21,9 @@ type Stats = {
 type Cash = { currency: Currency; inflow: string; outflow: string }[];
 type Activity = { id: string; action: keyof typeof actionLabel; table_name: string; user_id: string | null; created_at: string };
 type Alert = { kind: string; title: string; detail: string; href: string };
-type Trip = { id: string; name: string; departure_date: string; return_date: string; capacity: number; status: string };
+type Trip = { id: string; name: string; departure_date: string; return_date: string; capacity: number; status: TripStatus; packages: { destinations: { name: string } } };
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
   const supabase = await createClient();
@@ -30,14 +32,18 @@ export default async function Dashboard() {
   const prevStart = shift("mes", monthStart, -1);
   const versus = label("mes", prevStart).split(" ")[0];
   const weekStart = addDays(today, -6);
+  // El cronograma se puede mover de mes; los indicadores siguen siendo los del mes en curso.
+  const { mes } = await searchParams;
+  const shown = mes && isIsoDate(`${mes}-01`) ? `${mes}-01` : monthStart;
+  const shownEnd = addDays(shift("mes", shown, 1), -1);
 
   const follow = await supabase.from("leads").select("name, interest").eq("status", "open").lte("follow_up_on", today).order("follow_up_on").limit(20);
   if (follow.error) throw new Error("No se pudo cargar el dashboard.");
   const [stats, trips, alerts, late, week, itinerary, activity, team, growth, cashNow, cashPrev] = await Promise.all([
     supabase.rpc("dashboard_stats"),
     // Incluye los grupos que están viajando: se filtra por regreso.
-    supabase.from("trips").select("id, name, departure_date, return_date, capacity, status")
-      .gte("return_date", today).lte("departure_date", addDays(today, 59)).in("status", ["preparing", "confirmed", "in_progress"]).order("departure_date").limit(12),
+    supabase.from("trips").select("id, name, departure_date, return_date, capacity, status, packages!inner(destinations(name))")
+      .lte("departure_date", shownEnd).gte("return_date", shown).neq("status", "cancelled").order("departure_date").limit(200).returns<Trip[]>(),
     supabase.rpc("alerts"),
     supabase.from("installment_status").select("reservation_id, reservation_number, due_date").eq("paid", false).lt("due_date", today).neq("reservation_status", "cancelled").limit(50),
     isAdmin ? supabase.from("payments").select("paid_on, amount").eq("currency", "ARS").is("voided_at", null).gte("paid_on", weekStart).limit(1000)
@@ -56,7 +62,9 @@ export default async function Dashboard() {
   }
 
   const s = stats.data as Stats;
-  const list = (trips.data ?? []) as Trip[];
+  const list = (trips.data ?? []).map((t) => ({ ...t, status: effectiveTripStatus(t, today) }));
+  // Para recepción: salidas del mes a la vista que todavía no terminaron.
+  const upcoming = list.filter((t) => t.return_date >= today);
   const seats = list.length ? await supabase.from("trip_occupancy").select("trip_id, occupied").in("trip_id", list.map((t) => t.id)) : null;
   if (seats?.error) throw new Error("No se pudieron leer los cupos.");
   const occupied = new Map(seats?.data?.map((o) => [o.trip_id, o.occupied]));
@@ -92,7 +100,7 @@ export default async function Dashboard() {
       <>
         <Kpi label="Pasajeros" value={String(s.passengers)} href="/panel/pasajeros" />
         <Kpi label="Reservas" value={String(s.reservations)} href="/panel/reservas" />
-        <Kpi label="Salidas próximas" value={String(list.length)} href="/panel/salidas" />
+        <Kpi label="Salidas a la vista" value={String(upcoming.length)} href="/panel/salidas" />
         <Kpi label="Alertas" value={String(allAlerts.length)} href="/panel/alertas" />
       </>
     );
@@ -113,6 +121,19 @@ export default async function Dashboard() {
 
       <section aria-label="Indicadores" className="grid grid-cols-2 gap-4 lg:grid-cols-4">{kpis}</section>
 
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">Cronograma de {label("mes", shown)}</h2>
+          <nav aria-label="Mes del cronograma" className="flex items-center gap-1">
+            <Link className="btn-ghost" href={`/panel?mes=${shift("mes", shown, -1).slice(0, 7)}`} scroll={false} aria-label="Mes anterior">←</Link>
+            <Link className="btn-ghost" href={`/panel?mes=${shift("mes", shown, 1).slice(0, 7)}`} scroll={false} aria-label="Mes siguiente">→</Link>
+            <Link className="ml-2 text-sm font-semibold text-brand-600 hover:underline" href={`/panel/cronograma?mes=${shown.slice(0, 7)}`}>Ver completo</Link>
+          </nav>
+        </div>
+        <MonthSchedule start={shown} end={shownEnd} today={today} isAdmin={isAdmin}
+          trips={list.map((t) => ({ ...t, label: t.packages.destinations.name, occupied: occupied.get(t.id) ?? 0 }))} />
+      </div>
+
       {growth && <GrowthChart series={growth.data as Month[]} />}
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -121,7 +142,6 @@ export default async function Dashboard() {
         <AlertList items={allAlerts} />
       </div>
 
-      <Timeline today={today} isAdmin={isAdmin} trips={list.map((t) => ({ ...t, occupied: occupied.get(t.id) ?? 0, confirmed: t.status !== "preparing" }))} />
 
       {!!itinerary.data?.length && (
         <section className="card" aria-label="Próximas actividades">

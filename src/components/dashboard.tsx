@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { bar, type Change } from "@/lib/dashboard";
-import { addDays } from "@/lib/calendar";
+import type { Change } from "@/lib/dashboard";
 import { formatDate } from "@/lib/format";
 
 export function Kpi({ label, value, delta, versus, href, goodWhenDown = false }: {
@@ -53,47 +52,6 @@ export function AlertList({ items }: { items: { kind: string; title: string; det
             </Link></li>
           ))}
         </ul>
-      )}
-    </section>
-  );
-}
-
-export type TimelineTrip = { id: string; name: string; departure_date: string; return_date: string; capacity: number; occupied: number; confirmed: boolean };
-
-/** Cronograma: cada salida ocupa sus días dentro de las próximas semanas. */
-export function Timeline({ today, trips, days = 60, isAdmin }: { today: string; trips: TimelineTrip[]; days?: number; isAdmin: boolean }) {
-  const marks = [0, 15, 30, 45].map((n) => ({ left: (n / days) * 100, label: formatDate(addDays(today, n)).replace(/ de \d{4}$/, "") }));
-  const rows = trips.map((t) => ({ t, pos: bar(today, days, t.departure_date, t.return_date) })).filter((r) => r.pos);
-  return (
-    <section className="card" aria-label="Cronograma de salidas">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Cronograma de salidas <span className="text-sm font-normal text-slate-500">· próximos {days} días</span></h2>
-        <Link className="text-xs font-semibold text-brand-600 hover:underline" href="/panel/cronograma">Ver cronograma</Link>
-      </div>
-      {rows.length === 0 ? (
-        <p className="mt-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">No hay salidas en este período. {isAdmin
-          ? <Link className="font-semibold text-brand-600 underline" href="/panel/salidas/nueva">Cargar una salida</Link> : "Las carga un socio."}</p>
-      ) : (
-        <div className="mt-3 overflow-x-auto">
-          <div className="min-w-[36rem]">
-            <div className="relative ml-44 h-5 text-xs text-slate-500">{marks.map((m) => <span key={m.label} className="absolute" style={{ left: `${m.left}%` }}>{m.label}</span>)}</div>
-            <ul>
-              {rows.map(({ t, pos }) => (
-                <li key={t.id} className="flex items-center border-t border-slate-100 py-1.5">
-                  <Link href={`/panel/salidas/${t.id}`} className="w-44 shrink-0 truncate pr-3 text-sm font-medium hover:text-brand-600">{t.name}
-                    <span className="block text-xs font-normal text-slate-500">{t.occupied}/{t.capacity} pasajeros</span></Link>
-                  <div className="relative h-7 flex-1 rounded bg-[repeating-linear-gradient(90deg,transparent,transparent_calc(25%-1px),#e2e8f0_calc(25%-1px),#e2e8f0_25%)]">
-                    <Link href={`/panel/salidas/${t.id}`} title={`${t.name}: ${formatDate(t.departure_date)} al ${formatDate(t.return_date)}`}
-                      className={`absolute top-1 h-5 truncate rounded-full px-2 text-xs leading-5 font-semibold whitespace-nowrap text-white transition hover:brightness-110 ${t.confirmed ? "bg-brand-500" : "bg-accent !text-brand-900"}`}
-                      style={{ left: `${pos!.left}%`, width: `${pos!.width}%`, minWidth: "0.75rem" }}>
-                      {pos!.width > 9 ? `${t.departure_date.slice(8)}/${t.departure_date.slice(5, 7)}` : ""}<span className="sr-only">{t.name}</span></Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 flex gap-4 text-xs text-slate-500"><span><span className="mr-1 inline-block size-2 rounded-full bg-brand-500" />Confirmada</span><span><span className="mr-1 inline-block size-2 rounded-full bg-accent" />En preparación</span></p>
-          </div>
-        </div>
       )}
     </section>
   );
