@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/form";
-import { PassengerFields } from "@/components/passenger-fields";
+import { NewPassengerFields } from "@/components/passenger-fields";
 import { TripEnroll } from "@/components/trip-enroll";
 import { todayInArgentina } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -33,13 +33,14 @@ export default async function NewPassenger({ searchParams }: { searchParams: Pro
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Revisá nombre, apellido y DNI antes de guardar: después solo un socio puede corregirlos.</p>
       )}
       <ActionForm action={createPassenger} className="card grid gap-6">
-        <PassengerFields />
+        <NewPassengerFields>
         {packs.data.length > 0 ? <TripEnroll packs={packs.data} trips={open} initialTrip={salida} /> : (
           <p className="col-span-full rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
             Todavía no hay paquetes activos. {profile.role === "admin"
               ? <Link className="font-semibold underline" href="/panel/paquetes">Ir a Paquetes</Link> : "Pedile a un socio que los active."}
           </p>
         )}
+        </NewPassengerFields>
         <div className="col-span-full"><SubmitButton>Guardar pasajero</SubmitButton></div>
       </ActionForm>
     </div>

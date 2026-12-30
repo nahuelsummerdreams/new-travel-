@@ -24,6 +24,7 @@ export async function createPassenger(_: FormState, data: FormData): Promise<For
   await requireProfile();
   const parsed = identitySchema.extend(contactSchema.shape).safeParse(fields(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.data.birth_date) return { error: "Falta la fecha de nacimiento." };
   const supabase = await createClient();
   const viaje = z.object({
     package: z.union([z.literal(""), z.guid()]), trip: z.union([z.literal(""), z.guid()]), room: z.enum(["", "1", "2", "3", "4"]), companions: z.array(z.guid()),
