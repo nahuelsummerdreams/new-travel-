@@ -15,6 +15,16 @@ export async function signIn(_: FormState, data: FormData): Promise<FormState> {
   if (error) {
     return { error: error.code === "invalid_credentials" ? "Correo o contraseña incorrectos." : "No pudimos iniciar sesión. Probá de nuevo en unos minutos." };
   }
+  // El botón elegido no da permisos: si no coincide con el rol real, se avisa y no queda la sesión abierta.
+  const panel = data.get("panel");
+  if (panel === "socio" || panel === "recepcion") {
+    const { data: auth } = await supabase.auth.getUser();
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", auth.user!.id).maybeSingle();
+    if (profile && (profile.role === "admin") !== (panel === "socio")) {
+      await supabase.auth.signOut();
+      return { error: profile.role === "admin" ? "Tu usuario es de socio: tocá Panel socio." : "Tu usuario es de recepción: tocá Panel recepcionista." };
+    }
+  }
   redirect("/panel");
 }
 
