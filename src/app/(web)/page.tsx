@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PackageGrid, Section, TripList, WhatsAppButton } from "@/components/web";
+import { PackageGrid, Section, TripList, WhatsAppButton, isFlyer, Photo } from "@/components/web";
 import { MapSection } from "@/components/map-section";
 import { TripBuilder } from "@/components/trip-builder";
 import { TripFinder } from "@/components/trip-finder";
@@ -15,6 +15,9 @@ export default async function Home() {
   const [site, packages, trips] = await Promise.all([getSite(), getPackages(), getTrips()]);
   const featured = packages.filter((p) => p.featured);
 
+  // Cada flyer una sola vez, primero el de la salida más próxima (las salidas ya vienen ordenadas por fecha).
+  const byDate = trips.flatMap((t) => packages.filter((p) => p.id === t.package_id));
+  const flyers = [...new Map(byDate.flatMap((p) => p.photo_paths.filter(isFlyer).map((src) => [src, p] as const)).reverse()).entries()].reverse();
   return (
     <>
       <section className="relative isolate overflow-hidden bg-brand-900 lg:grid lg:grid-cols-[1fr_1fr]">
@@ -32,17 +35,30 @@ export default async function Home() {
           <div data-tour="w-buscar" className="max-w-xl"><TripSearch {...searchOptions(packages, trips)} /></div>
         </div>
       </section>
+      {flyers.length > 0 && (
+        <Section title="Verano 2027" intro="Las salidas de la temporada. Deslizá y tocá la que te guste.">
+          <ul aria-label="Promociones" className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4">
+            {flyers.map(([src, p]) => (
+              <li key={src} className="w-[78vw] max-w-sm shrink-0 snap-start">
+                <Link href={src.includes("costa-atlantica") || src.includes("bombinhas") ? "/paquetes" : `/paquetes/${p.id}`} className="block overflow-hidden rounded-3xl shadow-lg transition hover:-translate-y-1 hover:shadow-2xl">
+                  <Photo path={src} alt={`Promoción ${p.destination}`} className="aspect-square w-full" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
       <div className="reveal mx-auto max-w-6xl px-5 pt-14">
         <TripFinder number={site.whatsapp} withTrips={searchOptions(packages, trips).destinations} />
       </div>
       <Section tour="w-destinos" title={packages.length === 0 ? "A dónde podés ir" : featured.length ? "Destacados" : "Destinos para elegir"}>
         {packages.length === 0 ? <Examples number={site.whatsapp} />
-          : <PackageGrid packages={(featured.length ? featured : packages)} trips={trips} number={site.whatsapp} empty="" highlight />}
+          : <PackageGrid packages={(featured.length ? featured : packages).slice(0, 6)} trips={trips} number={site.whatsapp} empty="" highlight />}
         {packages.length > 0 && <p className="mt-5"><Link className="font-semibold text-brand-600 underline" href="/paquetes">Ver todos los paquetes</Link></p>}
       </Section>
       {packages.length > 0 && (
         <Section tour="w-armar" title="Armá tu viaje en 4 toques" intro="Elegí y mirá cómo queda. Te respondemos con las opciones reales.">
-          <TripBuilder number={site.whatsapp} places={[...new Map(packages.map((p) => [p.destination, { name: p.destination, photo: p.photo_paths[0] ? photoUrl(p.photo_paths[0]) : photoFor(p.destination)?.src }])).values()]} />
+          <TripBuilder number={site.whatsapp} places={[...new Map(packages.map((p) => [p.destination, { name: p.destination, photo: p.photo_paths[0] && !photoFor(p.destination) ? photoUrl(p.photo_paths[0]) : photoFor(p.destination)?.src }])).values()]} />
         </Section>
       )}
       <Section title="¿Dónde queda cada destino?" intro="Tocá un punto del mapa y conocelo."><MapSection packages={packages} number={site.whatsapp} /></Section>

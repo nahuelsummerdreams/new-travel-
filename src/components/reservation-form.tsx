@@ -8,7 +8,7 @@ import { ActionForm, SubmitButton } from "@/components/form";
 import { formatDate, formatMoney, type Currency } from "@/lib/format";
 import { listPrice } from "@/lib/reservations";
 
-export type OpenTrip = { id: string; name: string; departure_date: string; price_per_passenger: string; currency: Currency; available: number };
+export type OpenTrip = { id: string; name: string; departure_date: string; price_per_passenger: string; currency: Currency; available: number; fares: { label: string; price: number }[] };
 
 export function ReservationForm({ trips, initialTrip, initialPassengers, isAdmin }: {
   trips: OpenTrip[]; initialTrip?: string; initialPassengers: Found[]; isAdmin: boolean;
@@ -17,8 +17,11 @@ export function ReservationForm({ trips, initialTrip, initialPassengers, isAdmin
   const [existing, setExisting] = useState(initialPassengers.length);
   const [rows, setRows] = useState<number[]>(initialPassengers.length ? [] : [1]);
   const [typed, setTyped] = useState(0);
+  const [chosen, setChosen] = useState("");
   const count = existing + typed;
   const trip = trips.find((t) => t.id === tripId);
+  const fare = trip?.fares.find((f) => String(f.price) === chosen) ?? trip?.fares[0];
+  const unit = fare ? String(fare.price) : trip?.price_per_passenger ?? "0";
 
   return (
     <ActionForm action={createReservation} className="card grid gap-5">
@@ -37,14 +40,21 @@ export function ReservationForm({ trips, initialTrip, initialPassengers, isAdmin
         </select>
       </div>
 
+      {trip && trip.fares.length > 0 && (
+        <div><label className="label" htmlFor="fare">Tarifa *</label>
+          <select className="input" id="fare" name="fare" value={String(fare!.price)} onChange={(e) => setChosen(e.target.value)}>
+            {trip.fares.map((f) => <option key={f.label} value={f.price}>{f.label} · {formatMoney(String(f.price), trip.currency)}</option>)}
+          </select></div>
+      )}
+
       <NewPassengers rows={rows} setRows={setRows} firstIsHolder={existing === 0} />
       <PassengerPicker initial={initialPassengers} onCount={setExisting} legend="Pasajeros ya cargados (opcional)" />
       <p role="status" className="rounded-2xl bg-brand-900 p-3 text-center font-bold text-white">
         {count === 0 ? "Todavía no hay pasajeros en la reserva" : `Reserva para ${count} ${count === 1 ? "pasajero" : "pasajeros"}`}</p>
 
       {trip && count > 0 && (
-        <p className="rounded-lg bg-brand-50 p-3 text-sm">Precio de lista: <strong>{formatMoney(listPrice(trip.price_per_passenger, count), trip.currency)}</strong>
-          <span className="text-slate-600"> ({count} × {formatMoney(trip.price_per_passenger, trip.currency)})</span></p>
+        <p className="rounded-lg bg-brand-50 p-3 text-sm">Precio de lista: <strong>{formatMoney(listPrice(unit, count), trip.currency)}</strong>
+          <span className="text-slate-600"> ({count} × {formatMoney(unit, trip.currency)})</span></p>
       )}
       {isAdmin && (
         <div><label className="label" htmlFor="total_price">Precio acordado (solo si difiere del de lista)</label>

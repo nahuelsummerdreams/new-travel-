@@ -58,8 +58,10 @@ export async function createReservation(_: FormState, data: FormData): Promise<F
   const total = amountOrNull(raw);
   if (raw && total === null) return { error: "Precio acordado inválido." };
 
+  // Tarifa elegida (si la salida tiene varias). La base de datos verifica que sea una de la lista.
+  const fare = Number(data.get("fare") ?? 0);
   const supabase = await createClient();
-  const common = { p_trip_id: parsed.data.trip, p_total_price: total, p_notes: parsed.data.notes.trim() || null };
+  const common = { p_trip_id: parsed.data.trip, p_total_price: total ?? (fare > 0 ? fare * (people.length + parsed.data.passengers.length) : null), p_notes: parsed.data.notes.trim() || null };
   const { data: id, error } = people.length
     ? await supabase.rpc("book_with_new_passengers", { ...common, p_new: people, p_existing: parsed.data.passengers, p_holder: parsed.data.holder || null })
     : await supabase.rpc("create_reservation", { ...common, p_passenger_ids: parsed.data.passengers, p_holder_id: parsed.data.holder });

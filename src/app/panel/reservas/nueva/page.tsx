@@ -12,7 +12,7 @@ export default async function NewReservation({ searchParams }: { searchParams: P
   const { salida, pasajero } = await searchParams;
   const supabase = await createClient();
   const [trips, preselected] = await Promise.all([
-    supabase.from("trips").select("id, name, departure_date, price_per_passenger, currency, capacity")
+    supabase.from("trips").select("id, name, departure_date, price_per_passenger, currency, capacity, fares")
       .in("status", ["preparing", "confirmed"]).gte("departure_date", todayInArgentina()).order("departure_date").limit(200),
     pasajero && /^[0-9a-f-]{36}$/i.test(pasajero)
       ? supabase.from("passengers").select("id, first_name, last_name, dni").eq("id", pasajero).is("archived_at", null) : null,
