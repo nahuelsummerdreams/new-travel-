@@ -12,7 +12,7 @@ import { whatsappLink } from "@/lib/site";
 import { toWhatsApp } from "@/lib/whatsapp";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatMoney, todayInArgentina, type Currency } from "@/lib/format";
-import { paymentKind, paymentMethod, receiptCode, reservationStatus, type ReservationStatus } from "@/lib/reservations";
+import { paymentKind, paymentMethod, receiptCode, reservationCode, reservationStatus, type ReservationStatus } from "@/lib/reservations";
 import { createClient } from "@/lib/supabase/server";
 import { registerPayment, setPassengers, setPaymentPlan, updateReservation, voidPayment } from "../actions";
 
@@ -76,7 +76,7 @@ export default async function ReservationPage({ params, searchParams }: {
     { label: "Habitación", detail: `${roomed} de ${people.length} asignados`, done: roomed === people.length, href: `/panel/salidas/${r.trips.id}/habitaciones`, action: "Ver" },
   ];
   const phone = toWhatsApp(holder?.phone);
-  const message = `Hola ${holder?.first_name ?? ""}, te escribimos de New Travel por tu reserva N.º ${r.number} (${r.trips.name}, sale el ${formatDate(r.trips.departure_date)}).`
+  const message = `Hola ${holder?.first_name ?? ""}, te escribimos de New Travel por tu reserva ${reservationCode(r.number)} (${r.trips.name}, sale el ${formatDate(r.trips.departure_date)}).`
     + (owes ? ` Saldo pendiente: ${formatMoney(balance.data.balance, r.currency)}.` : " Tu saldo está al día.")
     + (next ? ` Próxima cuota: ${formatMoney(next.amount, r.currency)} con vencimiento ${formatDate(next.due_date)}.` : "")
     + (documented < people.length ? " Nos falta completar la documentación." : "");
@@ -86,7 +86,11 @@ export default async function ReservationPage({ params, searchParams }: {
       <Link className="text-sm text-brand-600 hover:underline" href="/panel/reservas">← Reservas</Link>
       <header>
         <h1 className="text-2xl font-semibold"><Link className="hover:underline" href={`/panel/salidas/${r.trips.id}`}>{r.trips.name}</Link></h1>
-        <p className="text-sm text-slate-500">Reserva N.º {r.number} · Sale el {formatDate(r.trips.departure_date)}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <span className="rounded-lg bg-brand-900 px-3 py-1 text-base font-bold tracking-wider text-white tabular-nums">{reservationCode(r.number)}</span>
+          <span className="font-semibold text-slate-700">{r.reservation_passengers.length} {r.reservation_passengers.length === 1 ? "pasajero" : "pasajeros"}</span>
+          <span>· Sale el {formatDate(r.trips.departure_date)}</span>
+        </p>
         <p className="mt-2"><Badge tone={cancelled ? "red" : r.status === "confirmed" ? "green" : "slate"}>{reservationStatus[r.status]}</Badge></p>
       </header>
       {created && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">Reserva creada. Registrá la seña más abajo.</p>}

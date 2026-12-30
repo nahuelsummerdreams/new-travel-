@@ -156,6 +156,13 @@ select t.denied($q$select enroll_passengers('30000000-0000-0000-0000-00000000000
 select t.ok((select count(*) from reservations where trip_id='30000000-0000-0000-0000-000000000002')=2,'si la habitación falla, no queda una reserva a medias');
 select t.denied($q$insert into rooms (organization_id,trip_id,room_number,capacity) values (private.current_org(),'30000000-0000-0000-0000-000000000002','X',2)$q$,'recepción no crea habitaciones sueltas');
 
+-- Reserva con pasajeros nuevos
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select book_with_new_passengers('30000000-0000-0000-0000-000000000002', '[{"first_name":"Nuevo","last_name":"Uno","dni":"50111222","birth_date":"1990-01-01"},{"first_name":"Nueva","last_name":"Dos","dni":"50333444","birth_date":"1992-02-02"}]'::jsonb) as nb \gset
+select t.ok((select count(*) from reservation_passengers where reservation_id=:'nb')=2,'recepción crea la reserva con pasajeros nuevos');
+select t.denied($q$select book_with_new_passengers('30000000-0000-0000-0000-000000000002','[{"first_name":"Otra","last_name":"Persona","dni":"50555666","birth_date":"1990-01-01"},{"first_name":"Repetido","last_name":"X","dni":"50111222","birth_date":"1990-01-01"}]'::jsonb)$q$,'un DNI ya cargado frena la reserva');
+select t.ok(not exists(select 1 from passengers where dni='50555666'),'si falla, no queda nadie cargado a medias');
+
 -- Interesados
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 insert into leads (organization_id,name,phone) values (private.current_org(),'Marta','11 4444');

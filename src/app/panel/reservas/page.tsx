@@ -4,7 +4,7 @@ import { Badge } from "@/components/fields";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatMoney, type Currency } from "@/lib/format";
 import { searchTerms } from "@/lib/passengers";
-import { reservationStatus, type ReservationStatus } from "@/lib/reservations";
+import { parseReservationCode, reservationCode, reservationStatus, type ReservationStatus } from "@/lib/reservations";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Reservas" };
@@ -14,6 +14,7 @@ type Row = {
   id: string; number: number; status: ReservationStatus; reserved_at: string;
   trips: { name: string; departure_date: string };
   holder: { first_name: string; last_name: string };
+  reservation_passengers: { count: number }[];
 };
 
 export default async function Reservations({ searchParams }: { searchParams: Promise<{ q?: string; estado?: string; pagina?: string }> }) {
@@ -23,9 +24,8 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
   const supabase = await createClient();
 
   let ids: string[] | null = null;
-  // "12", "#12" o "N.º 12" buscan por número de reserva; un DNI tiene más dígitos.
-  const number = /^\s*(?:#|n\.?º?\s*)?(\d{1,5})\s*$/i.exec(q)?.[1];
-  const terms = number ? [] : searchTerms(q);
+  const number = parseReservationCode(q);
+  const terms = number !== null ? [] : searchTerms(q);
   if (terms.length) {
     let people = supabase.from("passengers").select("id").limit(100);
     for (const term of terms) people = people.ilike("search_text", `%${term}%`);
@@ -44,9 +44,9 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
   }
 
   let query = supabase.from("reservations")
-    .select("id, number, status, reserved_at, trips(name, departure_date), holder:passengers!reservations_organization_id_holder_passenger_id_fkey(first_name, last_name)", { count: "exact" })
+    .select("id, number, status, reserved_at, trips(name, departure_date), reservation_passengers(count), holder:passengers!reservations_organization_id_holder_passenger_id_fkey(first_name, last_name)", { count: "exact" })
     .order("number", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
-  if (number) query = query.eq("number", Number(number));
+  if (number !== null) query = query.eq("number", number);
   if (ids) query = query.in("id", ids);
   if (estado in reservationStatus) query = query.eq("status", estado);
   const { data: found, count, error } = await query.returns<Row[]>();
@@ -66,7 +66,7 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
         <Link className="btn" href="/panel/reservas/nueva">Nueva reserva</Link>
       </header>
       <form className="flex flex-wrap gap-2" role="search">
-        <input className="input !w-auto min-w-0 flex-1" name="q" defaultValue={q} placeholder="Pasajero, DNI o número de reserva" aria-label="Buscar reservas" />
+        <input className="input !w-auto min-w-0 flex-1" name="q" defaultValue={q} placeholder="Código (NT-00012), pasajero o DNI" aria-label="Buscar reservas" />
         <select className="input !w-auto" name="estado" defaultValue={estado} aria-label="Estado">
           <option value="">Todas</option><option value="con-saldo">Con saldo pendiente</option>
           {Object.entries(reservationStatus).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -81,7 +81,7 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                 <div>
                   <Link className="font-medium text-brand-600 hover:underline" href={`/panel/reservas/${r.id}`}>{r.holder.last_name}, {r.holder.first_name}</Link>
-                  <p className="text-slate-500">N.º {r.number} · {r.trips.name} · {formatDate(r.trips.departure_date)}</p>
+                  <p className="text-slate-500"><strong className="text-slate-700">{reservationCode(r.number)}</strong> · {r.reservation_passengers[0]?.count ?? 0} pas. · {r.trips.name} · {formatDate(r.trips.departure_date)}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   {m && r.status !== "cancelled" && (Number(m.balance) === 0

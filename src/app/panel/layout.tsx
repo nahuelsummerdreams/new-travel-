@@ -35,7 +35,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <main className="min-w-0 p-4 pb-32 sm:p-5 sm:pb-32 lg:p-8">
         {demo && <p className="mx-auto mb-4 max-w-6xl rounded-xl bg-accent px-4 py-2 text-center text-sm font-bold text-brand-900 print:hidden">DEMO · Todos los datos son inventados. No cargues pasajeros reales acá.</p>}
         <form data-tour="buscar" action="/panel/buscar" role="search" aria-label="Buscador general" className="mx-auto mb-5 flex max-w-6xl gap-2 print:hidden">
-          <input className="input ml-auto min-w-0 !rounded-full sm:max-w-xs" name="q" placeholder="Buscar pasajero, DNI, salida o paquete" aria-label="Buscar en todo el sistema" required />
+          <input className="input ml-auto min-w-0 !rounded-full sm:max-w-xs" name="q" placeholder="Código de reserva, pasajero o DNI" aria-label="Buscar en todo el sistema" required />
           <button className="btn-ghost">Buscar</button>
           <Link data-tour="alertas" href="/panel/alertas" className="btn-ghost relative" aria-label={`Alertas: ${pending}`}>
             <Bell size={18} aria-hidden />

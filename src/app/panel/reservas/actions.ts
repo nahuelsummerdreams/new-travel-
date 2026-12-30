@@ -7,7 +7,7 @@ import type { FormState } from "@/components/form";
 import { requireAdmin, requireProfile } from "@/lib/auth";
 import { parseAmount } from "@/lib/catalog";
 import { dbMessage } from "@/lib/db-errors";
-import { searchTerms } from "@/lib/passengers";
+import { identitySchema, searchTerms } from "@/lib/passengers";
 import { createClient } from "@/lib/supabase/server";
 
 export type Found = { id: string; first_name: string; last_name: string; dni: string };
@@ -33,20 +33,36 @@ export async function createReservation(_: FormState, data: FormData): Promise<F
   await requireProfile();
   const parsed = z.object({
     trip: z.guid("Elegí una salida."),
-    passengers: z.array(z.guid()).min(1, "Agregá al menos un pasajero."),
-    holder: z.guid("Indicá quién es el titular."),
+    passengers: z.array(z.guid()),
+    holder: z.union([z.literal(""), z.guid()]),
     notes: z.string().max(1000),
-  }).safeParse({ trip: data.get("trip"), passengers: data.getAll("passenger"), holder: data.get("holder"), notes: data.get("notes") ?? "" });
+  }).safeParse({ trip: data.get("trip"), passengers: data.getAll("passenger"), holder: data.get("holder") ?? "", notes: data.get("notes") ?? "" });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  // Filas de pasajeros nuevos: las totalmente vacías se descartan; las incompletas avisan.
+  const column = (name: string) => data.getAll(name).map((v) => String(v).trim());
+  const [firsts, lasts, dnis, births] = ["new_first", "new_last", "new_dni", "new_birth"].map(column);
+  const added = firsts.map((first_name, i) => ({ first_name, last_name: lasts[i], dni: dnis[i], birth_date: births[i] }))
+    .filter((p) => p.first_name || p.last_name || p.dni || p.birth_date);
+  const people: { first_name: string; last_name: string; dni: string; birth_date: string }[] = [];
+  for (const [i, person] of added.entries()) {
+    const ok = identitySchema.extend({ birth_date: z.iso.date("Falta la fecha de nacimiento.") }).safeParse(person);
+    if (!ok.success) return { error: `Pasajero nuevo ${i + 1}: ${ok.error.issues[0].message}` };
+    if (ok.data.birth_date > new Date().toISOString().slice(0, 10)) return { error: `Pasajero nuevo ${i + 1}: revisá la fecha de nacimiento.` };
+    if (people.some((p) => p.dni === ok.data.dni)) return { error: `El DNI ${ok.data.dni} está repetido en la reserva.` };
+    people.push(ok.data);
+  }
+  if (parsed.data.passengers.length + people.length === 0) return { error: "Agregá al menos un pasajero." };
+  if (parsed.data.passengers.length && !parsed.data.holder) return { error: "Indicá quién es el titular." };
   const raw = String(data.get("total_price") ?? "").trim();
   const total = amountOrNull(raw);
   if (raw && total === null) return { error: "Precio acordado inválido." };
 
   const supabase = await createClient();
-  const { data: id, error } = await supabase.rpc("create_reservation", {
-    p_trip_id: parsed.data.trip, p_passenger_ids: parsed.data.passengers, p_holder_id: parsed.data.holder,
-    p_total_price: total, p_notes: parsed.data.notes.trim() || null,
-  });
+  const common = { p_trip_id: parsed.data.trip, p_total_price: total, p_notes: parsed.data.notes.trim() || null };
+  const { data: id, error } = people.length
+    ? await supabase.rpc("book_with_new_passengers", { ...common, p_new: people, p_existing: parsed.data.passengers, p_holder: parsed.data.holder || null })
+    : await supabase.rpc("create_reservation", { ...common, p_passenger_ids: parsed.data.passengers, p_holder_id: parsed.data.holder });
   if (error) return { error: dbMessage(error, "No se pudo crear la reserva.") };
   revalidatePath("/panel", "layout");
   redirect(`/panel/reservas/${id}?alta=1`);
