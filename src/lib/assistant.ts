@@ -36,7 +36,7 @@ export const panelTopics: Topic[] = [
     answer: ["Los pagos no se borran.", "Un socio abre la reserva, toca Anular pago y escribe el motivo. El original queda a la vista.", "Si sos de recepción, avisale a un socio."],
     links: [{ href: "/panel/reservas", label: "Ir a Reservas" }] },
   { id: "listado", question: "¿Cómo descargo el listado de pasajeros?", keywords: ["listado", "excel", "pdf", "exportar", "descargar", "lista", "transporte", "hotel"],
-    answer: ["Entrá a Salidas, abrí la salida y tocá Listado de pasajeros.", "Elegí el formato y descargá en Excel o PDF."],
+    answer: ["Entrá a Salidas y abrí la salida: ahí están Descargar Excel y Descargar PDF.", "Traen apellido, nombre, DNI y fecha de nacimiento. En Otros listados hay por habitación y transporte."],
     links: [{ href: "/panel/salidas", label: "Ir a Salidas" }] },
   { id: "consulta", question: "¿Cómo respondo una consulta de precio?", keywords: ["precio", "consulta", "cupos", "cuanto", "disponibilidad", "whatsapp"],
     answer: ["En Consulta rápida ves fecha, precio y lugares libres.", "Podés enviarlo por WhatsApp. Si no compra, anotalo en Interesados con la fecha para volver a escribirle."],

@@ -34,7 +34,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const title = `${formats[format]} · ${live.trip.name}`;
   const subtitle = `New Travel · Salida ${formatDate(live.trip.departure_date)} · ${rows.length} pasajeros · ${stamp}`;
   const data = table(rows, format);
-  const bytes = type === "csv" ? toCsv(data) : type === "xlsx" ? await toXlsx(title, subtitle, data) : await toPdf(title, subtitle, data);
+  const bytes = type === "csv" ? toCsv(data) : type === "xlsx" ? await toXlsx(title, subtitle, data, format === "pasajeros") : await toPdf(title, subtitle, data, format === "pasajeros");
   const slug = live.trip.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
   return new NextResponse(new Uint8Array(bytes), {
     headers: {

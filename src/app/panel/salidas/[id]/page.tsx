@@ -74,8 +74,17 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         )}
       </section>
 
+      <section className="card flex flex-wrap items-center justify-between gap-3" aria-label="Descargar lista de pasajeros">
+        <div><h2 className="font-bold">Lista de pasajeros del grupo</h2><p className="text-sm text-slate-500">Apellido, nombre, DNI y fecha de nacimiento, lista para imprimir.</p></div>
+        <div className="flex gap-2">
+          {/* Son descargas: enlace común, sin navegación de la app. */}
+          <a className="btn" href={`/panel/salidas/${t.id}/listado/exportar?formato=pasajeros&tipo=xlsx`}>Descargar Excel</a>
+          <a className="btn" href={`/panel/salidas/${t.id}/listado/exportar?formato=pasajeros&tipo=pdf`}>Descargar PDF</a>
+        </div>
+      </section>
+
       <div className="flex flex-wrap gap-2">
-        <Link className="btn" href={`/panel/salidas/${t.id}/listado`}>Listado de pasajeros</Link>
+        <Link className="btn-ghost" href={`/panel/salidas/${t.id}/listado`}>Otros listados</Link>
         <Link className="btn-ghost" href={`/panel/salidas/${t.id}/habitaciones`}>Habitaciones</Link>
         <Link className="btn-ghost" href={`/panel/documentacion?salida=${t.id}`}>Documentación</Link>
       </div>

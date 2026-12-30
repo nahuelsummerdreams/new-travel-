@@ -10,7 +10,7 @@ export type ListRow = {
 };
 
 export const formats = {
-  general: "Listado general", habitaciones: "Por habitación", transporte: "Para transporte",
+  general: "Listado general", pasajeros: "Lista de pasajeros", habitaciones: "Por habitación", transporte: "Para transporte",
   documentacion: "Documentación", financiero: "Con información financiera",
 } as const;
 export type Format = keyof typeof formats;
@@ -18,6 +18,7 @@ export const adminOnlyFormats: Format[] = ["financiero"];
 
 type Column = { header: string; width: number; value: (r: ListRow, index: number) => string };
 const date = (v: string | null) => (v ? formatDate(v) : "");
+const shortDate = (v: string | null) => (v ? v.split("-").reverse().join("/") : "");
 const money = (r: ListRow, key: "total" | "paid" | "balance") => (r.money ? formatMoney(r.money[key], r.money.currency) : "");
 
 const col = {
@@ -39,6 +40,7 @@ const col = {
 /** Los listados para proveedores (habitaciones, transporte) llevan solo lo necesario: sin teléfonos ni dinero. */
 export const columns: Record<Format, Column[]> = {
   general: [col.n, col.last, col.first, col.dni, col.birth, col.phone, col.hotel, col.room, col.status, col.docs],
+  pasajeros: [col.n, col.last, col.first, col.dni, { header: "Fecha de nacimiento", width: 20, value: (r: ListRow) => shortDate(r.birth_date) }],
   habitaciones: [col.room, col.last, col.first, col.dni, col.birth],
   transporte: [col.n, col.last, col.first, col.dni, col.birth],
   documentacion: [col.n, col.last, col.first, col.dni, col.phone, col.docs],

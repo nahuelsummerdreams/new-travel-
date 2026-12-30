@@ -4,11 +4,11 @@ import writeXlsxFile from "write-excel-file/node";
 
 type Table = { headers: string[]; widths: number[]; body: string[][] };
 
-export async function toXlsx(title: string, subtitle: string, t: Table): Promise<Buffer> {
+export async function toXlsx(title: string, subtitle: string, t: Table, portrait = false): Promise<Buffer> {
   // Todo va como texto: se conservan ceros en DNI y ningún dato se interpreta como fórmula.
   const text = (value: string, bold = false) => ({ value, type: String, ...(bold ? { fontWeight: "bold" as const } : {}) });
   const data = [[text(title, true)], [text(subtitle)], [], t.headers.map((h) => text(h, true)), ...t.body.map((row) => row.map((v) => text(v)))];
-  return writeXlsxFile(data, { columns: t.widths.map((width) => ({ width })), orientation: "landscape", sheet: "Pasajeros" }).toBuffer();
+  return writeXlsxFile(data, { columns: t.widths.map((width) => ({ width })), orientation: portrait ? undefined : "landscape", sheet: "Pasajeros" }).toBuffer();
 }
 
 /** Helvetica estándar solo admite WinAnsi: lo que no entra se simplifica para no romper el PDF. */
@@ -21,12 +21,13 @@ function safe(font: PDFFont, value: string) {
   }).join("");
 }
 
-export async function toPdf(title: string, subtitle: string, t: Table): Promise<Uint8Array> {
+export async function toPdf(title: string, subtitle: string, t: Table, portrait = false): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const size = 8, margin = 32, lineHeight = 16;
-  const [width, height] = [841.89, 595.28]; // A4 apaisado
+  // La lista corta va en hoja vertical, con letra más grande para leer en mano.
+  const size = portrait ? 10 : 8, margin = 32, lineHeight = portrait ? 20 : 16;
+  const [width, height] = portrait ? [595.28, 841.89] : [841.89, 595.28]; // A4
   const total = t.widths.reduce((a, b) => a + b, 0);
   const widths = t.widths.map((w) => (w / total) * (width - margin * 2));
   let page = pdf.addPage([width, height]);
