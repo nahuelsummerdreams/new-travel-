@@ -6,9 +6,9 @@ import { useFormStatus } from "react-dom";
 
 export type FormState = { error?: string; ok?: string; link?: { href: string; label: string } } | null;
 
-export function SubmitButton({ children, className = "btn" }: { children: React.ReactNode; className?: string }) {
+export function SubmitButton({ children, className = "btn", pendingLabel = "Guardando…" }: { children: React.ReactNode; className?: string; pendingLabel?: string }) {
   const { pending } = useFormStatus();
-  return <button className={className} disabled={pending}>{pending ? "Guardando…" : children}</button>;
+  return <button className={className} disabled={pending}>{pending ? pendingLabel : children}</button>;
 }
 
 export function ActionForm({ action, children, className }: {
