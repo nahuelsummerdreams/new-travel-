@@ -21,7 +21,7 @@ export async function savePackage(_: FormState, data: FormData): Promise<FormSta
   await requireAdmin();
   const parsed = packageSchema.safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   const supabase = await createClient();
   const { data: org } = await supabase.from("organizations").select("id").single();
   if (!org) return { error: "No se pudo identificar la agencia." };
@@ -41,7 +41,7 @@ export async function savePackage(_: FormState, data: FormData): Promise<FormSta
 
 export async function duplicatePackage(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   if (!id.success) return { error: "Paquete inválido." };
   const supabase = await createClient();
   const { data: source } = await supabase.from("packages").select("*").eq("id", id.data).single();
@@ -56,7 +56,7 @@ export async function duplicatePackage(_: FormState, data: FormData): Promise<Fo
 
 export async function deletePackage(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   if (!id.success || data.get("confirm") !== "on") return { error: "Marcá la confirmación para eliminar." };
   const supabase = await createClient();
   const { data: rows, error } = await supabase.from("packages").delete().eq("id", id.data).select("id");

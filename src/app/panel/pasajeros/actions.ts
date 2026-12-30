@@ -26,7 +26,7 @@ export async function createPassenger(_: FormState, data: FormData): Promise<For
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await createClient();
   const viaje = z.object({
-    trip: z.union([z.literal(""), z.uuid()]), room: z.enum(["", "1", "2", "3", "4"]), companions: z.array(z.uuid()),
+    trip: z.union([z.literal(""), z.guid()]), room: z.enum(["", "1", "2", "3", "4"]), companions: z.array(z.guid()),
   }).safeParse({ trip: data.get("trip") ?? "", room: data.get("room") ?? "", companions: data.getAll("companion") });
   if (!viaje.success) return { error: "Revisá los datos del viaje." };
   const { trip, room, companions } = viaje.data;
@@ -52,7 +52,7 @@ export async function createPassenger(_: FormState, data: FormData): Promise<For
 
 export async function updatePassenger(_: FormState, data: FormData): Promise<FormState> {
   const profile = await requireProfile();
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   if (!id.success) return { error: "Pasajero inválido." };
   // Recepción solo envía datos de contacto; además la base rechaza cambios de identidad.
   const schema = profile.role === "admin" ? identitySchema.extend(contactSchema.shape) : contactSchema;
@@ -68,7 +68,7 @@ export async function updatePassenger(_: FormState, data: FormData): Promise<For
 
 export async function setArchived(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   if (!id.success) return { error: "Pasajero inválido." };
   const archive = data.get("archive") === "1";
   const supabase = await createClient();

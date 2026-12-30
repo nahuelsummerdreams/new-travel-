@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Salida" };
 export default async function TripPage({ params }: { params: Promise<{ id: string }> }) {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
-  const id = z.uuid().safeParse((await params).id);
+  const id = z.guid().safeParse((await params).id);
   if (!id.success) notFound();
   const supabase = await createClient();
   const [trip, seats, packages, bookings, itinerary] = await Promise.all([

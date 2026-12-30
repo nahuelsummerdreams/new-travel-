@@ -48,7 +48,7 @@ export const packageSchema = z.object({
 }).refine((p) => !p.published || p.status === "active", "Solo un paquete Activo puede publicarse.");
 
 export const tripSchema = z.object({
-  package_id: z.uuid("Elegí un paquete."),
+  package_id: z.guid("Elegí un paquete."),
   name: z.string().trim().min(2, "Falta el nombre de la salida.").max(120),
   departure_date: date("Falta la fecha de salida."), return_date: date("Falta la fecha de regreso."),
   departure_time: time, return_time: time,

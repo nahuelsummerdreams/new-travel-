@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 /** Entrega el archivo con un enlace firmado de 60 segundos; RLS decide si el usuario puede verlo. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   await requireProfile();
-  const id = z.uuid().safeParse((await params).id);
+  const id = z.guid().safeParse((await params).id);
   if (!id.success) return new NextResponse("No encontrado", { status: 404 });
   const supabase = await createClient();
   const { data: doc } = await supabase.from("passenger_documents").select("storage_path").eq("id", id.data).maybeSingle();

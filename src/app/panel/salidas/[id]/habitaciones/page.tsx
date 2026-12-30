@@ -18,7 +18,7 @@ type Person = { id: string; first_name: string; last_name: string; dni: string }
 export default async function Rooms({ params }: { params: Promise<{ id: string }> }) {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
-  const id = z.uuid().safeParse((await params).id);
+  const id = z.guid().safeParse((await params).id);
   if (!id.success) notFound();
   const supabase = await createClient();
   const [trip, rooms, assignments, people] = await Promise.all([

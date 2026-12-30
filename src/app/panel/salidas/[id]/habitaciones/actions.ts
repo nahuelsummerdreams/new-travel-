@@ -8,7 +8,7 @@ import { dbMessage } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
 
 const room = z.object({
-  trip_id: z.uuid(), room_number: z.string().trim().min(1, "Falta el número.").max(20),
+  trip_id: z.guid(), room_number: z.string().trim().min(1, "Falta el número.").max(20),
   capacity: z.coerce.number().int().min(1, "Capacidad entre 1 y 20.").max(20, "Capacidad entre 1 y 20."),
 });
 
@@ -24,7 +24,7 @@ export async function saveRoom(_: FormState, data: FormData): Promise<FormState>
   await requireAdmin();
   const parsed = room.safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   const { supabase, org } = await tripOrg(parsed.data.trip_id);
   if (!org) return { error: "Salida inexistente." };
   const result = id.success
@@ -37,7 +37,7 @@ export async function saveRoom(_: FormState, data: FormData): Promise<FormState>
 
 export async function deleteRoom(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   if (!id.success) return { error: "Habitación inválida." };
   const supabase = await createClient();
   const { data: rows, error } = await supabase.from("rooms").delete().eq("id", id.data).select("id");
@@ -47,7 +47,7 @@ export async function deleteRoom(_: FormState, data: FormData): Promise<FormStat
 
 export async function assign(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const parsed = z.object({ trip_id: z.uuid(), room_id: z.uuid(), passenger_id: z.uuid("Elegí un pasajero.") }).safeParse(Object.fromEntries(data));
+  const parsed = z.object({ trip_id: z.guid(), room_id: z.guid(), passenger_id: z.guid("Elegí un pasajero.") }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { supabase, org } = await tripOrg(parsed.data.trip_id);
   if (!org) return { error: "Salida inexistente." };
@@ -59,7 +59,7 @@ export async function assign(_: FormState, data: FormData): Promise<FormState> {
 
 export async function unassign(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const parsed = z.object({ trip_id: z.uuid(), passenger_id: z.uuid() }).safeParse(Object.fromEntries(data));
+  const parsed = z.object({ trip_id: z.guid(), passenger_id: z.guid() }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: "Datos inválidos." };
   const supabase = await createClient();
   const { data: rows, error } = await supabase.from("room_assignments").delete()

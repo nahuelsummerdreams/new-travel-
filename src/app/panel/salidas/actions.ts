@@ -13,7 +13,7 @@ export async function saveTrip(_: FormState, data: FormData): Promise<FormState>
   await requireAdmin();
   const parsed = tripSchema.safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   const supabase = await createClient();
   const { data: org } = await supabase.from("organizations").select("id").single();
   if (!org) return { error: "No se pudo identificar la agencia." };
@@ -29,7 +29,7 @@ export async function saveTrip(_: FormState, data: FormData): Promise<FormState>
 
 export async function deleteTrip(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   if (!id.success || data.get("confirm") !== "on") return { error: "Marcá la confirmación para eliminar." };
   const supabase = await createClient();
   const { data: rows, error } = await supabase.from("trips").delete().eq("id", id.data).select("id");

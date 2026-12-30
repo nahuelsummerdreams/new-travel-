@@ -32,7 +32,7 @@ export async function addLead(_: FormState, data: FormData): Promise<FormState> 
 
 export async function updateLead(_: FormState, data: FormData): Promise<FormState> {
   await requireProfile();
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   const parsed = z.object({ status: z.enum(["open", "won", "lost"]), follow_up_on: z.union([z.literal(""), z.iso.date()]), notes: z.string().trim().max(1000) })
     .safeParse(Object.fromEntries(data));
   if (!id.success || !parsed.success) return { error: "Revisá los datos." };

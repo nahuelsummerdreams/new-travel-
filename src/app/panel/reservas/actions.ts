@@ -32,9 +32,9 @@ function amountOrNull(value: FormDataEntryValue | null) {
 export async function createReservation(_: FormState, data: FormData): Promise<FormState> {
   await requireProfile();
   const parsed = z.object({
-    trip: z.uuid("Elegí una salida."),
-    passengers: z.array(z.uuid()).min(1, "Agregá al menos un pasajero."),
-    holder: z.uuid("Indicá quién es el titular."),
+    trip: z.guid("Elegí una salida."),
+    passengers: z.array(z.guid()).min(1, "Agregá al menos un pasajero."),
+    holder: z.guid("Indicá quién es el titular."),
     notes: z.string().max(1000),
   }).safeParse({ trip: data.get("trip"), passengers: data.getAll("passenger"), holder: data.get("holder"), notes: data.get("notes") ?? "" });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
@@ -55,7 +55,7 @@ export async function createReservation(_: FormState, data: FormData): Promise<F
 export async function registerPayment(_: FormState, data: FormData): Promise<FormState> {
   await requireProfile();
   const parsed = z.object({
-    id: z.uuid(), method: z.enum(["cash", "transfer", "card", "other"], "Elegí el medio de pago."),
+    id: z.guid(), method: z.enum(["cash", "transfer", "card", "other"], "Elegí el medio de pago."),
     kind: z.enum(["deposit", "installment"]), paid_on: z.union([z.literal(""), z.iso.date("Fecha inválida.")]), notes: z.string().max(500),
   }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
@@ -73,7 +73,7 @@ export async function registerPayment(_: FormState, data: FormData): Promise<For
 
 export async function voidPayment(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = z.uuid().safeParse(data.get("payment"));
+  const id = z.guid().safeParse(data.get("payment"));
   if (!id.success) return { error: "Pago inválido." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("void_payment", { p_payment_id: id.data, p_reason: String(data.get("reason") ?? "") });
@@ -84,7 +84,7 @@ export async function voidPayment(_: FormState, data: FormData): Promise<FormSta
 
 export async function updateReservation(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const parsed = z.object({ id: z.uuid(), status: z.enum(["pending", "reserved", "confirmed", "cancelled", "finished"]) })
+  const parsed = z.object({ id: z.guid(), status: z.enum(["pending", "reserved", "confirmed", "cancelled", "finished"]) })
     .safeParse({ id: data.get("id"), status: data.get("status") });
   if (!parsed.success) return { error: "Datos inválidos." };
   const total = amountOrNull(data.get("total_price"));
@@ -102,7 +102,7 @@ export async function updateReservation(_: FormState, data: FormData): Promise<F
 export async function setPassengers(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
   const parsed = z.object({
-    id: z.uuid(), passengers: z.array(z.uuid()).min(1, "Dejá al menos un pasajero."), holder: z.uuid("Indicá quién es el titular."),
+    id: z.guid(), passengers: z.array(z.guid()).min(1, "Dejá al menos un pasajero."), holder: z.guid("Indicá quién es el titular."),
   }).safeParse({ id: data.get("id"), passengers: data.getAll("passenger"), holder: data.get("holder") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const raw = String(data.get("total_price") ?? "").trim();
@@ -120,7 +120,7 @@ export async function setPassengers(_: FormState, data: FormData): Promise<FormS
 export async function setPaymentPlan(_: FormState, data: FormData): Promise<FormState> {
   await requireProfile();
   const parsed = z.object({
-    id: z.uuid(), count: z.coerce.number().int().min(1, "Elegí las cuotas.").max(24, "Hasta 24 cuotas."), first: z.iso.date("Falta el primer vencimiento."),
+    id: z.guid(), count: z.coerce.number().int().min(1, "Elegí las cuotas.").max(24, "Hasta 24 cuotas."), first: z.iso.date("Falta el primer vencimiento."),
   }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await createClient();

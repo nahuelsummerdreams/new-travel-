@@ -39,7 +39,7 @@ export async function createUser(_: FormState, data: FormData): Promise<FormStat
   return { ok: `Usuario ${email} creado.` };
 }
 
-const change = z.object({ id: z.uuid(), role: z.enum(["admin", "receptionist"]), active: z.enum(["true", "false"]) });
+const change = z.object({ id: z.guid(), role: z.enum(["admin", "receptionist"]), active: z.enum(["true", "false"]) });
 
 export async function updateUser(_: FormState, data: FormData): Promise<FormState> {
   const me = await requireAdmin();

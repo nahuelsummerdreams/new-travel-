@@ -13,7 +13,7 @@ const BUCKET = "passenger-documents";
 /** El archivo se sube directo desde el navegador (Vercel limita el cuerpo de las acciones a 4,5 MB). */
 export async function prepareUpload(passengerId: string, mime: string): Promise<{ path: string; token: string } | { error: string }> {
   await requireProfile();
-  const id = z.uuid().safeParse(passengerId);
+  const id = z.guid().safeParse(passengerId);
   const ext = allowedFiles[mime as keyof typeof allowedFiles];
   if (!id.success || !ext) return { error: "Formato no admitido. Usá JPG, PNG, WebP o PDF." };
   const supabase = await createClient();
@@ -26,7 +26,7 @@ export async function prepareUpload(passengerId: string, mime: string): Promise<
 }
 
 const record = z.object({
-  passenger_id: z.uuid(), doc_type: z.enum(["dni", "passport", "authorization", "other"]),
+  passenger_id: z.guid(), doc_type: z.enum(["dni", "passport", "authorization", "other"]),
   status: z.enum(["complete", "pending", "expired", "missing"]),
   expires_on: z.union([z.literal("").transform(() => null), z.iso.date("Fecha de vencimiento inválida.")]),
   notes: z.string().trim().max(500).transform((v) => v || null),
@@ -53,7 +53,7 @@ export async function saveDocument(_: FormState, data: FormData): Promise<FormSt
 
 export async function updateDocument(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const parsed = record.pick({ status: true, expires_on: true }).extend({ id: z.uuid() }).safeParse(Object.fromEntries(data));
+  const parsed = record.pick({ status: true, expires_on: true }).extend({ id: z.guid() }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { id, ...values } = parsed.data;
   const supabase = await createClient();
@@ -65,7 +65,7 @@ export async function updateDocument(_: FormState, data: FormData): Promise<Form
 
 export async function deleteDocument(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   if (!id.success || data.get("confirm") !== "on") return { error: "Marcá la confirmación para eliminar." };
   const supabase = await createClient();
   const { data: doc } = await supabase.from("passenger_documents").select("storage_path").eq("id", id.data).single();

@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Paquete" };
 export default async function PackagePage({ params }: { params: Promise<{ id: string }> }) {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
-  const id = z.uuid().safeParse((await params).id);
+  const id = z.guid().safeParse((await params).id);
   if (!id.success) notFound();
   const supabase = await createClient();
   const [pack, trips, destinations] = await Promise.all([

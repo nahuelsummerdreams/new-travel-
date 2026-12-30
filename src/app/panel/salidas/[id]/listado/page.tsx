@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Listado de pasajeros" };
 export default async function Listing({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ formato?: string }> }) {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
-  const id = z.uuid().safeParse((await params).id);
+  const id = z.guid().safeParse((await params).id);
   if (!id.success) notFound();
   const allowed = (Object.keys(formats) as Format[]).filter((f) => isAdmin || !adminOnlyFormats.includes(f));
   const requested = (await searchParams).formato as Format;

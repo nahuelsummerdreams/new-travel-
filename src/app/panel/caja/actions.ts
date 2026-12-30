@@ -40,7 +40,7 @@ export async function addMovement(_: FormState, data: FormData): Promise<FormSta
 
 export async function voidMovement(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = z.uuid().safeParse(data.get("id"));
+  const id = z.guid().safeParse(data.get("id"));
   if (!id.success) return { error: "Movimiento inválido." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("void_cash_movement", { p_id: id.data, p_reason: String(data.get("reason") ?? "") });

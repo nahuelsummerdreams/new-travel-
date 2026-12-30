@@ -10,7 +10,7 @@ const BUCKET = "package-photos";
 const MAX_PHOTOS = 8;
 
 async function load(packageId: string) {
-  const id = z.uuid().parse(packageId);
+  const id = z.guid().parse(packageId);
   const supabase = await createClient();
   const { data } = await supabase.from("packages").select("organization_id, photo_paths").eq("id", id).single();
   return { id, supabase, pack: data as { organization_id: string; photo_paths: string[] } | null };

@@ -20,7 +20,7 @@ type Data = {
 
 export default async function Receipt({ params }: { params: Promise<{ id: string; pago: string }> }) {
   await requireProfile();
-  const ids = z.object({ id: z.uuid(), pago: z.uuid() }).safeParse(await params);
+  const ids = z.object({ id: z.guid(), pago: z.guid() }).safeParse(await params);
   if (!ids.success) notFound();
   const supabase = await createClient();
   const { data, error } = await supabase.from("reservations")

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function createVersion(_: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = z.uuid().safeParse(data.get("trip_id"));
+  const id = z.guid().safeParse(data.get("trip_id"));
   if (!id.success) return { error: "Salida inválida." };
   const listing = await loadListing(id.data, false);
   if (!listing?.rows.length) return { error: "No hay pasajeros para generar el listado." };

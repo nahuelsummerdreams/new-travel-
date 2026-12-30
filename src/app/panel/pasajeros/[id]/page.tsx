@@ -23,7 +23,7 @@ export default async function PassengerPage({ params, searchParams }: {
 }) {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
-  const id = z.uuid().safeParse((await params).id);
+  const id = z.guid().safeParse((await params).id);
   if (!id.success) notFound();
 
   const supabase = await createClient();

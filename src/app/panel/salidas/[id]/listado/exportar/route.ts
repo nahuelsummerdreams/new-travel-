@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const profile = await requireProfile();
-  const id = z.uuid().safeParse((await params).id);
+  const id = z.guid().safeParse((await params).id);
   const search = request.nextUrl.searchParams;
   const format = search.get("formato") as Format;
   const type = search.get("tipo");
