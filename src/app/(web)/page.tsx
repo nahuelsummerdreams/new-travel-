@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PackageGrid, Section, TripList, WhatsAppButton, isFlyer, Photo } from "@/components/web";
+import { PackageGrid, Section, TripList, WhatsAppButton, isFlyer, coverOf, Photo } from "@/components/web";
 import { MapSection } from "@/components/map-section";
 import { TripBuilder } from "@/components/trip-builder";
+import { DestinationVideo } from "@/components/destination-video";
 import { TripFinder } from "@/components/trip-finder";
 import { BeforeYouGo } from "@/components/travel-guide";
 import { photoFor } from "@/lib/destinations";
@@ -18,6 +19,7 @@ const groupFlyers = [
 
 export default async function Home() {
   const [site, packages, trips] = await Promise.all([getSite(), getPackages(), getTrips()]);
+  const camboriu = packages.find((p) => p.destination === "Camboriú");
   const featured = packages.filter((p) => p.featured);
 
   // Cada flyer una sola vez, primero el de la salida más próxima (las salidas ya vienen ordenadas por fecha).
@@ -61,6 +63,20 @@ export default async function Home() {
           </ul>
         </Section>
       )}
+      {camboriu && (
+        <section aria-label="Camboriú en video" className="reveal mx-auto grid max-w-6xl items-center gap-8 px-5 py-14 md:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="text-xs font-bold tracking-[0.3em] text-accent-ink uppercase">Camboriú desde el aire</p>
+            <h2 className="mt-3 text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl">Morro, mar<br />y la ciudad enfrente.</h2>
+            <p className="mt-4 max-w-md text-lg text-slate-600">La rueda gigante, la playa en media luna y los edificios sobre la arena. Ocho días en Brasil, con salidas en enero y febrero.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <Link className="btn !rounded-full" href={`/paquetes/${camboriu.id}`}>Ver fechas de Camboriú</Link>
+              <WhatsAppButton number={site.whatsapp} message="Hola New Travel, quiero consultar por Camboriú." label="Consultar" />
+            </div>
+          </div>
+          <DestinationVideo src="/videos/camboriu.mp4" poster="/videos/camboriu.jpg" label="Vista aérea de la rueda gigante y la playa de Balneário Camboriú" className="mx-auto w-full max-w-sm" />
+        </section>
+      )}
       <div className="reveal mx-auto max-w-6xl px-5 pt-14">
         <TripFinder number={site.whatsapp} withTrips={searchOptions(packages, trips).destinations} />
       </div>
@@ -71,13 +87,13 @@ export default async function Home() {
       </Section>
       {packages.length > 0 && (
         <Section tour="w-armar" title="Armá tu viaje en 4 toques" intro="Elegí y mirá cómo queda. Te respondemos con las opciones reales.">
-          <TripBuilder number={site.whatsapp} places={[...new Map(packages.map((p) => [p.destination, { name: p.destination, photo: p.photo_paths[0] && !photoFor(p.destination) ? photoUrl(p.photo_paths[0]) : photoFor(p.destination)?.src }])).values()]} />
+          <TripBuilder number={site.whatsapp} places={[...new Map(packages.map((p) => [p.destination, { name: p.destination, photo: coverOf(p) ? photoUrl(coverOf(p)!) : photoFor(p.destination)?.src }])).values()]} />
         </Section>
       )}
       <Section title="¿Dónde queda cada destino?" intro="Tocá un punto del mapa y conocelo."><MapSection packages={packages} number={site.whatsapp} /></Section>
       <section className="reveal mx-auto grid max-w-6xl items-center gap-8 px-5 py-14 md:grid-cols-2">
         <div className="group relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl md:aspect-square">
-          <Image src="/fotos/playa.jpg" alt="Playa de arena dorada con palmeras y montañas al fondo" fill sizes="(max-width: 768px) 100vw, 560px" className="object-cover transition duration-700 group-hover:scale-105" />
+          <Image src="/destinos/nt-brindis.jpg" alt="Tres tragos con lima brindando en la playa" fill sizes="(max-width: 768px) 100vw, 560px" className="object-cover transition duration-700 group-hover:scale-105" />
         </div>
         <div>
           <p className="text-xs font-bold tracking-[0.3em] text-accent-ink uppercase">Viajar en grupo</p>

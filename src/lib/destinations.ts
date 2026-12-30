@@ -3,9 +3,9 @@ export type DestinationPhoto = { src: string; place: string; author: string; sou
 
 const cc = "CC BY 2.0" as const;
 export const destinationPhotos: Record<string, DestinationPhoto> = {
-  "Florianópolis": { src: "/hero.jpg", place: "Florianópolis", author: "Archivo de New Travel", source: "" },
-  "Camboriú": { src: "/destinos/camboriu.jpg", place: "Balneário Camboriú", author: "Gh0stman", source: "https://www.flickr.com/photos/ghostman/5161459466", license: cc },
-  "Bariloche": { src: "/destinos/bariloche.jpg", place: "Bariloche", author: "Fede Nuñez, Pixelado*Photo_Pro", source: "https://www.flickr.com/photos/fedenunez/3866958278", license: cc },
+  "Florianópolis": { src: "/destinos/nt-floripa-playa.jpg", place: "Florianópolis", author: "New Travel", source: "" },
+  "Camboriú": { src: "/destinos/nt-camboriu-teleferico.jpg", place: "Balneário Camboriú", author: "New Travel", source: "" },
+  "Bariloche": { src: "/destinos/nt-bariloche-puente.jpg", place: "Bariloche", author: "New Travel", source: "" },
   "Carlos Paz": { src: "/destinos/carlos-paz.jpg", place: "Dique San Roque", author: "Gabi Lamberti", source: "https://www.flickr.com/photos/27025962@N00/3147743546", license: cc },
   // La toma es de Villa Gesell, en la misma costa: se aclara donde se muestra.
   "San Bernardo": { src: "/destinos/san-bernardo.jpg", place: "Costa atlántica (Villa Gesell)", author: "Nicolás Fazzioli", source: "https://www.flickr.com/photos/nfazzioli/89263907", license: cc },

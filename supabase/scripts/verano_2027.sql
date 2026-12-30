@@ -271,6 +271,13 @@ begin
   ('Mar de Ajó · Verano 2027','Para descansar en serio: playas extensas, caminatas largas y tardes de muelle. Hotel Gran Bacu con desayuno y bus semi cama, en viajes de 4 o 5 días.')) as v(n,d), public.organizations o
   where o.id = p.organization_id and o.id = org and p.name = v.n;
 
+  update public.packages p set photo_paths = array['/destinos/nt-camboriu-teleferico.jpg','/destinos/nt-camboriu-rueda.jpg'] || array(select x from unnest(p.photo_paths) x where x like '/flyers/%')
+    from public.organizations o where o.id = p.organization_id and o.slug = 'new-travel' and p.name = 'Camboriú · Verano 2027';
+  update public.packages p set photo_paths = array['/destinos/nt-floripa-playa.jpg','/destinos/nt-floripa-letras.jpg'] || array(select x from unnest(p.photo_paths) x where x like '/flyers/%')
+    from public.organizations o where o.id = p.organization_id and o.slug = 'new-travel' and p.name = 'Florianópolis · Carnaval';
+  update public.packages p set photo_paths = array['/destinos/nt-bariloche-puente.jpg','/destinos/nt-bariloche-llao-llao.jpg','/destinos/nt-bariloche-costa.jpg','/destinos/nt-bariloche-centro-civico.jpg','/destinos/nt-bariloche-bosque.jpg'] || array(select x from unnest(p.photo_paths) x where x like '/flyers/%')
+    from public.organizations o where o.id = p.organization_id and o.slug = 'new-travel' and p.name = 'Bariloche en grupo';
+
   insert into public.website_content (organization_id, key, content) values (org, 'site', jsonb_build_object('address', 'Arieta 3454, Oficina 6 - San Justo'))
     on conflict (organization_id, key) do update set content = public.website_content.content || excluded.content;
 end $$;

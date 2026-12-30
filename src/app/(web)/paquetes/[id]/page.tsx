@@ -1,3 +1,4 @@
+import { DestinationVideo } from "@/components/destination-video";
 import { destinationInfo } from "@/lib/destination-info";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -37,6 +38,7 @@ export default async function PackagePage({ params }: Props) {
       </section>
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-8">
+          {p.destination === "Camboriú" && <DestinationVideo src="/videos/camboriu.mp4" poster="/videos/camboriu.jpg" label="Camboriú desde el aire" className="mx-auto w-full max-w-sm" />}
           {p.photo_paths.filter(isFlyer).map((path) => <Photo key={path} path={path} alt={`Flyer de ${p.name}`} className="mx-auto w-full max-w-xl rounded-3xl shadow-lg" />)}
           {p.description && <p className="text-lg whitespace-pre-line text-slate-700">{p.description}</p>}
           {destinationInfo[p.destination] && (
