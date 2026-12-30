@@ -113,6 +113,8 @@ export default async function Dashboard() {
 
       <section aria-label="Indicadores" className="grid grid-cols-2 gap-4 lg:grid-cols-4">{kpis}</section>
 
+      {growth && <GrowthChart series={growth.data as Month[]} />}
+
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <WeekChart title={isAdmin ? "Cobros de los últimos 7 días" : "Reservas de los últimos 7 días"} days={days}
           format={(v) => (isAdmin ? formatMoney(v, "ARS") : `${v} reserva${v === 1 ? "" : "s"}`)} />
@@ -134,8 +136,6 @@ export default async function Dashboard() {
           </ul>
         </section>
       )}
-
-      {growth && <GrowthChart series={growth.data as Month[]} />}
 
       {isAdmin && (
         <div className="grid gap-4 lg:grid-cols-2">

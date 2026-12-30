@@ -18,22 +18,42 @@ export function GrowthChart({ series }: { series: Month[] }) {
   const empty = data.total === 0 && data.before === 0;
   const point = data.points[active ?? data.points.length - 1];
   // Las monedas en dólares solo se ofrecen si hubo movimientos.
-  const options = (Object.keys(metrics) as Metric[]).filter((k) => metrics[k].currency !== "USD" || series.some((m) => Number(m[k]) > 0));
+  const dollars = (["sales_usd", "collected_usd"] as const).filter((k) => series.some((m) => Number(m[k]) > 0));
+  const options: Metric[] = ["sales_ars", "collected_ars", "reservations", "passengers", ...dollars];
   const chip = (on: boolean) => (on ? "btn !py-1.5" : "btn-ghost");
 
   return (
     <section className="card" aria-label="Crecimiento">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold">Crecimiento</h2>
+        <div><h2 className="text-lg font-bold">Cómo viene creciendo la agencia</h2>
+          <p className="text-sm text-slate-500">Últimos {size} meses contra los {size} anteriores. Tocá un indicador para ver el detalle.</p></div>
         <div className="flex gap-1" role="group" aria-label="Período">
           {[3, 6, 12].map((n) => <button key={n} type="button" className={chip(size === n)} aria-pressed={size === n} onClick={() => { setSize(n); setActive(null); }}>{n} meses</button>)}
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap gap-1" role="group" aria-label="Métrica">
-        {options.map((k) => <button key={k} type="button" className={chip(metric === k)} aria-pressed={metric === k} onClick={() => setMetric(k)}>{metrics[k].label}</button>)}
+
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label="Métrica">
+        {options.map((k) => {
+          const c = compare(series, k, size);
+          const top = Math.max(1, ...c.points.map((p) => p.value));
+          const cur = metrics[k].currency;
+          return (
+            <button key={k} type="button" aria-pressed={metric === k} onClick={() => setMetric(k)}
+              className={`min-w-0 rounded-xl border p-3 text-left transition hover:border-brand-500 ${metric === k ? "border-brand-500 bg-brand-50 ring-1 ring-brand-500" : "border-slate-200"}`}>
+              <span className="block text-sm text-slate-500">{metrics[k].label}</span>
+              <span className="block truncate text-xl font-bold tabular-nums">{cur ? formatMoney(c.total, cur).replace(/,00$/, "") : c.total}</span>
+              <span className={`block text-xs font-semibold ${c.change === null ? "text-slate-500" : c.change >= 0 ? "text-brand-600" : "text-red-700"}`}>
+                {c.change === null ? "Sin base para comparar" : `${c.change >= 0 ? "▲" : "▼"} ${Math.abs(c.change)}%`}</span>
+              <span aria-hidden className="mt-2 flex h-9 items-end gap-0.5 border-b border-slate-200">
+                {c.points.map((p, i) => <span key={p.month} className={`min-w-0 flex-1 rounded-t-sm ${i === c.points.length - 1 ? "bg-brand-500" : "bg-brand-500/40"}`} style={{ height: `${(p.value / top) * 100}%` }} />)}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      <p className="mt-4 flex flex-wrap items-baseline gap-3">
+      <p className="mt-5 flex flex-wrap items-baseline gap-3 border-t border-slate-100 pt-4">
+        <span className="w-full text-sm font-semibold text-slate-500">{metrics[metric].label} · mes a mes</span>
         <span className="text-3xl font-semibold tabular-nums">{show(data.total)}</span>
         {data.change === null ? <span className="text-sm text-slate-500">Sin datos del período anterior para comparar</span>
           : <span className={`rounded-full px-2 py-0.5 text-sm font-semibold ${data.change >= 0 ? "bg-brand-100 text-brand-900" : "bg-red-100 text-red-800"}`}>
