@@ -12,7 +12,7 @@ const icons: Record<string, LucideIcon> = {
   "/panel/paquetes": Package,
   "/panel/salidas": Bus,
   "/panel/reservas": Ticket,
-  "/panel/calendario": CalendarDays,
+  "/panel/cronograma": CalendarDays,
   "/panel/documentacion": FileCheck,
   "/panel/reportes": BarChart3,
   "/panel/auditoria": History,

@@ -13,7 +13,7 @@ export const navigation: NavItem[] = [
   { href: "/panel/salidas", label: "Salidas" },
   { href: "/panel/reservas", label: "Reservas" },
   { href: "/panel/caja", label: "Caja", adminOnly: true },
-  { href: "/panel/calendario", label: "Calendario" },
+  { href: "/panel/cronograma", label: "Cronograma" },
   { href: "/panel/documentacion", label: "Documentación" },
   { href: "/panel/reportes", label: "Reportes", adminOnly: true },
   { href: "/panel/auditoria", label: "Auditoría", adminOnly: true },

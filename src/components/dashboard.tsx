@@ -68,7 +68,7 @@ export function Timeline({ today, trips, days = 60, isAdmin }: { today: string; 
     <section className="card" aria-label="Cronograma de salidas">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">Cronograma de salidas <span className="text-sm font-normal text-slate-500">· próximos {days} días</span></h2>
-        <Link className="text-xs font-semibold text-brand-600 hover:underline" href="/panel/calendario">Ver calendario</Link>
+        <Link className="text-xs font-semibold text-brand-600 hover:underline" href="/panel/cronograma">Ver cronograma</Link>
       </div>
       {rows.length === 0 ? (
         <p className="mt-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">No hay salidas en este período. {isAdmin
