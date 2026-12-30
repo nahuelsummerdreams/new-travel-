@@ -7,7 +7,7 @@ export function TripSearch({ destinations, months, destino = "", mes = "" }: {
 }) {
   return (
     <form action="/salidas" role="search" aria-label="Buscar salidas"
-      className="grid gap-3 rounded-3xl bg-white p-4 text-slate-800 shadow-2xl ring-1 ring-black/5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      className="grid gap-3 rounded-3xl bg-white p-4 text-slate-800 shadow-2xl ring-1 ring-black/5 sm:grid-cols-2 sm:items-end">
       <label className="text-xs font-bold tracking-wider text-slate-500 uppercase">¿A dónde?
         <select className="input mt-1 !text-base normal-case" name="destino" defaultValue={destino}>
           <option value="">Cualquier destino</option>{destinations.map((d) => <option key={d}>{d}</option>)}
@@ -16,7 +16,7 @@ export function TripSearch({ destinations, months, destino = "", mes = "" }: {
         <select className="input mt-1 !text-base normal-case" name="mes" defaultValue={mes}>
           <option value="">Cualquier mes</option>{months.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
         </select></label>
-      <button className="btn-web !rounded-xl !py-3">Buscar salidas</button>
+      <button className="btn-web !rounded-xl !py-3 sm:col-span-2">Buscar salidas</button>
     </form>
   );
 }
@@ -115,16 +115,20 @@ export function Examples({ number }: { number: string | null }) {
 }
 
 const services = [
-  ["Viajes grupales", "Salidas con fecha, cupo y coordinación para viajar acompañado."],
-  ["Paquetes turísticos", "Transporte, alojamiento y servicios detallados antes de señar."],
-  ["Seguimiento de tu reserva", "Tus pagos y tu saldo, con comprobante en cada paso."],
+  ["🧳", "Viajes grupales", "Salidas con fecha, cupo y coordinación. Viajás acompañado y con todo organizado de antemano."],
+  ["🏨", "Paquetes turísticos", "Cada paquete detalla transporte, alojamiento, comidas y qué no está incluido, antes de que señes."],
+  ["💬", "Asesoramiento por WhatsApp", "Contanos cuándo, a dónde y con quién viajás, y te respondemos con las opciones que hay."],
+  ["💳", "Seña y pagos parciales", "Reservás tu lugar con una seña y completás el saldo en pagos antes de viajar."],
+  ["🧾", "Tu reserva al día", "Recibís un código de reserva y un comprobante por cada pago, con tu saldo actualizado."],
+  ["📋", "Documentación y habitaciones", "Te indicamos qué papeles presentar y ordenamos con quién compartís habitación."],
 ];
 
 export function Services() {
   return (
-    <ul className="grid gap-4 md:grid-cols-3">
-      {services.map(([title, text]) => (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map(([icon, title, text]) => (
         <li key={title} className="rounded-3xl border-t-4 border-accent bg-white p-6 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
+          <span aria-hidden className="mb-3 grid size-12 place-items-center rounded-2xl bg-brand-100 text-2xl">{icon}</span>
           <h3 className="text-xl font-bold">{title}</h3><p className="mt-2 text-slate-600">{text}</p>
         </li>
       ))}

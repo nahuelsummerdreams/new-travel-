@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // 92 para la foto de portada: con la calidad por defecto se veía lavada.
+  images: { qualities: [75, 92] },
   async headers() {
     return [{
       source: "/(.*)",

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MapSection } from "@/components/map-section";
-import { Photo, Section } from "@/components/web";
+import { Photo, Section, WhatsAppButton } from "@/components/web";
+import { destinationInfo } from "@/lib/destination-info";
 import { getPackages, getSite } from "@/lib/public-data";
 
 export const metadata: Metadata = { title: "Destinos" };
@@ -24,6 +25,28 @@ export default async function Destinations() {
           ))}
         </div>
       )}
+    </Section>
+    <Section title="Conocé cada destino">
+      <div className="space-y-6">
+        {[...groups.keys()].filter((n) => destinationInfo[n]).map((name) => {
+          const d = destinationInfo[name];
+          return (
+            <article key={name} className="reveal grid overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 md:grid-cols-[2fr_3fr]">
+              <div className="relative min-h-56"><Photo path={groups.get(name)!.find((p) => p.photo_paths.length)?.photo_paths[0]} alt={name} className="absolute inset-0 h-full w-full" /></div>
+              <div className="p-6">
+                <h3 className="text-3xl font-bold tracking-tight">{name}</h3>
+                <p className="mt-2 text-slate-700">{d.text}</p>
+                <ul className="mt-3 flex flex-wrap gap-2">{d.highlights.map((h) => <li key={h} className="rounded-full bg-brand-100 px-3 py-1 text-sm font-semibold text-brand-900">{h}</li>)}</ul>
+                <p className="mt-3 text-sm text-slate-500">Ideal para: {d.idealFor}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <WhatsAppButton number={site.whatsapp} message={`Hola New Travel, quiero información sobre ${name}.`} label={`Consultar por ${name}`} />
+                  <Link className="btn-ghost !rounded-full" href={`/paquetes?destino=${encodeURIComponent(name)}`}>Ver paquetes</Link>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </Section>
     <Section title="En el mapa"><MapSection packages={packages} number={site.whatsapp} /></Section>
     </>

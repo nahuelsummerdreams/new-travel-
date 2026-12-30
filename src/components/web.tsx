@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { destinationInfo } from "@/lib/destination-info";
 import { photoFor } from "@/lib/destinations";
 import { Scene } from "@/components/scene";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -34,6 +35,7 @@ export function PackageCard({ p, next, number, big = false }: { p: PublicPackage
         </div>
       </Link>
       <div className={`flex flex-col gap-3 p-5 text-sm ${big ? "" : "flex-1"}`}>
+        {destinationInfo[p.destination] && <p className="text-base text-slate-700">{destinationInfo[p.destination].short}</p>}
         {next && <p><span className="text-slate-500">Próxima salida</span> <strong>{formatDate(next.departure_date)}</strong></p>}
         {p.hotel && <p className="text-slate-600">{p.hotel}</p>}
         {p.included.length > 0 && <p className="text-slate-600">Incluye {p.included.slice(0, 3).join(", ").toLowerCase()}{p.included.length > 3 ? " y más" : ""}.</p>}

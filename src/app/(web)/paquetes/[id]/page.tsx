@@ -1,3 +1,4 @@
+import { destinationInfo } from "@/lib/destination-info";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,6 +35,13 @@ export default async function PackagePage({ params }: Props) {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-8">
           {p.description && <p className="text-lg whitespace-pre-line text-slate-700">{p.description}</p>}
+          {destinationInfo[p.destination] && (
+            <section>
+              <h2 className="text-xl font-bold">Sobre {p.destination}</h2>
+              <p className="mt-2 text-slate-700">{destinationInfo[p.destination].text}</p>
+              <ul className="mt-3 flex flex-wrap gap-2">{destinationInfo[p.destination].highlights.map((h) => <li key={h} className="rounded-full bg-brand-100 px-3 py-1 text-sm font-semibold text-brand-900">{h}</li>)}</ul>
+            </section>
+          )}
           {p.photo_paths.length > 1 && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {p.photo_paths.slice(1).map((path) => <Photo key={path} path={path} alt={p.destination} className="aspect-square w-full rounded-2xl" />)}

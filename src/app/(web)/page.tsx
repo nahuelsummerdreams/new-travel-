@@ -4,6 +4,7 @@ import { PackageGrid, Section, TripList, WhatsAppButton } from "@/components/web
 import { MapSection } from "@/components/map-section";
 import { TripBuilder } from "@/components/trip-builder";
 import { TripFinder } from "@/components/trip-finder";
+import { BeforeYouGo } from "@/components/travel-guide";
 import { photoFor } from "@/lib/destinations";
 import { photoUrl } from "@/lib/site";
 import { Examples, Faq, Services, Steps, TripSearch, Worries } from "@/components/web-home";
@@ -16,15 +17,19 @@ export default async function Home() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        <Image src="/fotos/lancha.jpg" alt="Lancha sobre mar turquesa frente a una cueva rodeada de vegetación" fill priority sizes="100vw"
-          className="kenburns -z-20 object-cover object-[center_55%]" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-tr from-black/80 via-black/35 to-transparent" />
-        <div className="rise mx-auto flex min-h-[82vh] w-full max-w-6xl flex-col justify-end px-5 py-10 text-white">
-          <p className="text-sm font-semibold tracking-[0.3em] uppercase">Nuevas experiencias</p>
-          <h1 className="mt-3 max-w-3xl text-5xl leading-[1.05] font-bold tracking-tight sm:text-7xl">{site.content.hero_title || (trips.length ? "Tu próximo viaje ya tiene fecha." : "Tu próximo viaje empieza acá.")}</h1>
-          <p className="mt-4 mb-8 max-w-xl text-lg text-white/85">{site.content.hero_subtitle || "Elegí el destino, mirá las salidas y viajá en grupo."}</p>
-          <TripSearch {...searchOptions(packages, trips)} />
+      <section className="relative isolate overflow-hidden bg-brand-900 lg:grid lg:grid-cols-[1fr_1fr]">
+        <div className="absolute inset-0 -z-10 overflow-hidden lg:static lg:z-0 lg:order-2 lg:h-auto">
+          <div className="relative h-full w-full">
+            <Image src="/fotos/lancha.jpg" alt="Lancha sobre mar turquesa frente a una cueva rodeada de vegetación" fill priority quality={92} sizes="(max-width: 1023px) 100vw, 50vw"
+              className="kenburns object-cover object-[center_58%]" />
+          </div>
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent lg:hidden" />
+        </div>
+        <div className="rise flex min-h-[82vh] w-full flex-col justify-end px-5 py-10 text-white lg:justify-center lg:px-12 xl:pl-[max(3rem,calc(50vw-36rem))]">
+          <p className="text-sm font-semibold tracking-[0.3em] uppercase lg:text-accent">Nuevas experiencias</p>
+          <h1 className="mt-3 max-w-xl text-5xl leading-[1.05] font-bold tracking-tight sm:text-7xl">{site.content.hero_title || (trips.length ? "Tu próximo viaje ya tiene fecha." : "Tu próximo viaje empieza acá.")}</h1>
+          <p className="mt-4 mb-8 max-w-md text-lg text-white/85">{site.content.hero_subtitle || "Elegí el destino, mirá las salidas y viajá en grupo."}</p>
+          <div className="max-w-xl"><TripSearch {...searchOptions(packages, trips)} /></div>
         </div>
       </section>
       <div className="reveal mx-auto max-w-6xl px-5 pt-14">
@@ -59,6 +64,7 @@ export default async function Home() {
       <Section title="Qué hacemos por vos"><Services /></Section>
       <Worries />
       <Section title="Reservar es simple"><Steps /></Section>
+      <Section title="Antes de viajar" intro="Lo que conviene tener en cuenta para no llevarte sorpresas."><BeforeYouGo /></Section>
       <Section title="Preguntas frecuentes"><Faq /></Section>
       <section className="mx-auto mb-16 max-w-6xl px-5">
         <div className="rounded-[2rem] bg-gradient-to-br from-brand-500 to-brand-900 px-6 py-12 text-center text-white">
