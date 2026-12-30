@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertList, Kpi, WeekChart } from "@/components/dashboard";
+import { Greeting } from "@/components/greeting";
 import { MonthSchedule } from "@/components/month-schedule";
 import { GrowthChart } from "@/components/growth-chart";
 import { actionLabel, tableLabel } from "@/lib/audit";
@@ -110,19 +111,19 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <div className="mx-auto max-w-6xl space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <Greeting name={profile.full_name.split(" ")[0]} initial={new Date().toISOString()} />
           <p className="text-sm text-slate-500">{isAdmin ? "Visión general" : `Tu operación de hoy, ${profile.full_name.split(" ")[0]}`} · {label("mes", today)}</p>
         </div>
         <div className="flex gap-2">
-          <Link className="btn-ghost" href="/panel/pasajeros/nuevo">Nuevo pasajero</Link>
-          <Link className="btn" href="/panel/reservas/nueva">Nueva reserva</Link>
+          <Link data-tour="nuevo" className="btn-ghost max-sm:hidden" href="/panel/pasajeros/nuevo">Nuevo pasajero</Link>
+          <Link className="btn max-sm:hidden" href="/panel/reservas/nueva">Nueva reserva</Link>
         </div>
       </header>
 
-      <section aria-label="Indicadores" className="grid grid-cols-2 gap-4 lg:grid-cols-4">{kpis}</section>
+      <section data-tour="indicadores" aria-label="Indicadores" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{kpis}</section>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
+      <div data-tour="cronograma" className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">Cronograma de {label("mes", shown)}</h2>
           <nav aria-label="Mes del cronograma" className="flex items-center gap-1">
             <Link className="btn-ghost" href={`/panel?mes=${shift("mes", shown, -1).slice(0, 7)}`} scroll={false} aria-label="Mes anterior">←</Link>
@@ -134,7 +135,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           trips={list.map((t) => ({ ...t, label: t.packages.destinations.name, occupied: occupied.get(t.id) ?? 0 }))} />
       </div>
 
-      {growth && <GrowthChart series={growth.data as Month[]} />}
+      {growth && <div data-tour="crecimiento"><GrowthChart series={growth.data as Month[]} /></div>}
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <WeekChart title={isAdmin ? "Cobros de los últimos 7 días" : "Reservas de los últimos 7 días"} days={days}

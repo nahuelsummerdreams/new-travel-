@@ -7,9 +7,9 @@ export function Kpi({ label, value, delta, versus, href, goodWhenDown = false }:
 }) {
   const good = delta ? delta.up !== goodWhenDown : true;
   return (
-    <Link href={href} className="card block !p-4 transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md">
+    <Link href={href} className="card block min-w-0 !p-3 sm:!p-4 transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md">
       <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{value}</p>
+      <p className="mt-1 truncate text-lg font-bold tracking-tight tabular-nums sm:text-2xl">{value.replace(/,00$/, "")}</p>
       {versus && <p className={`mt-1 text-xs font-semibold ${delta ? (good ? "text-brand-600" : "text-red-700") : "text-slate-500"}`}>
         {delta ? `${delta.up ? "▲" : "▼"} ${delta.pct}% vs. ${versus}` : `Sin datos de ${versus}`}</p>}
     </Link>
