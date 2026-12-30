@@ -11,10 +11,14 @@
   --color-canvas: #f7f8f6;
   --color-slate-500: #69736c;
   --color-slate-800: #17231c;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-title), var(--font-text), ui-sans-serif, sans-serif;
 }
 
 body { @apply bg-canvas text-slate-800 antialiased; }
+
+/* Títulos en Outfit, texto en Plus Jakarta Sans. */
+@layer base { h1, h2, h3, .font-title { font-family: var(--font-display); letter-spacing: -0.01em; } }
 
 @layer components {
   .card { @apply rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm; }

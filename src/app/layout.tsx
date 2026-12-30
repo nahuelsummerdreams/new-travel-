@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const text = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-text" });
+const display = Outfit({ subsets: ["latin"], variable: "--font-title" });
 
 export const metadata: Metadata = {
   title: { default: "New Travel · Gestión", template: "%s · New Travel" },
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="es-AR" className={inter.variable}><body>{children}</body></html>;
+  return <html lang="es-AR" className={`${text.variable} ${display.variable}`}><body>{children}</body></html>;
 }
