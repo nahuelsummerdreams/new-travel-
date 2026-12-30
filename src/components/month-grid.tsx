@@ -6,13 +6,13 @@ import { statusColor, type ScheduleTrip } from "@/components/month-schedule";
 
 const hour = (t?: string | null) => (t ? t.slice(0, 5) : "");
 
-/** Mes completo como almanaque. Cada día tiene dos casilleros: quién sale y quién ingresa. */
+/** Mes completo como almanaque. Cada día tiene dos casilleros: se termina en el primero y se ingresa en el segundo. */
 export function MonthGrid({ start, today, trips, isAdmin }: { start: string; today: string; trips: ScheduleTrip[]; isAdmin: boolean }) {
   const month = start.slice(0, 7);
   const grid = range("mes", start);
   const moves = days(grid.start, grid.end).filter((d) => d.startsWith(month)).flatMap((day) => [
-    ...trips.filter((t) => t.departure_date === day).map((t) => ({ day, out: true, t, time: hour(t.departure_time) })),
     ...trips.filter((t) => t.return_date === day).map((t) => ({ day, out: false, t, time: hour(t.return_time) })),
+    ...trips.filter((t) => t.departure_date === day).map((t) => ({ day, out: true, t, time: hour(t.departure_time) })),
   ]);
 
   const all = days(grid.start, grid.end);
@@ -55,13 +55,13 @@ export function MonthGrid({ start, today, trips, isAdmin }: { start: string; tod
                   const out = hour(trip.departure_time), back = hour(trip.return_time);
                   return (
                     <Link key={trip.id} href={`/panel/salidas/${trip.id}`}
-                      aria-label={`${trip.label}: sale ${short(trip.departure_date)}, ingresa ${short(trip.return_date)}`}
-                      title={`${trip.name} · ${tripStatus[trip.status]}\nSale ${formatDate(trip.departure_date)} ${out}\nIngresa ${formatDate(trip.return_date)} ${back}`}
+                      aria-label={`${trip.label}: ingresa ${short(trip.departure_date)}, termina ${short(trip.return_date)}`}
+                      title={`${trip.name} · ${tripStatus[trip.status]}\nIngresa ${formatDate(trip.departure_date)} ${out}\nTermina ${formatDate(trip.return_date)} ${back}`}
                       className={`flex h-6 min-w-0 items-center gap-1 overflow-hidden text-[10px] font-bold shadow-sm transition hover:brightness-110 sm:h-8 sm:text-xs ${statusColor[trip.status]} ${seg.starts ? "ml-0.5 rounded-l-full" : ""} ${seg.ends ? "mr-0.5 rounded-r-full" : ""}`}
                       style={{ gridColumn: `${seg.colStart} / ${seg.colEnd}`, gridRow: used.indexOf(lane) + 1 }}>
-                      {seg.starts && <span aria-hidden className="ml-0.5 shrink-0 rounded-full bg-accent px-1 leading-5 text-brand-900 sm:px-2">↗<span className="max-md:hidden"> Sale {out}</span></span>}
+                      {seg.starts && <span aria-hidden className="ml-0.5 shrink-0 rounded-full bg-accent px-1 leading-5 text-brand-900 sm:px-2">↗<span className="max-md:hidden"> Ingresa {out}</span></span>}
                       <span className="min-w-0 flex-1 truncate px-0.5">{trip.label}</span>
-                      {seg.ends && <span aria-hidden className="mr-0.5 shrink-0 rounded-full bg-white px-1 leading-5 text-brand-900 sm:px-2">↙<span className="max-md:hidden"> Ingresa {back}</span></span>}
+                      {seg.ends && <span aria-hidden className="mr-0.5 shrink-0 rounded-full bg-white px-1 leading-5 text-brand-900 sm:px-2">↙<span className="max-md:hidden"> Termina {back}</span></span>}
                     </Link>
                   );
                 })}
@@ -70,8 +70,8 @@ export function MonthGrid({ start, today, trips, isAdmin }: { start: string; tod
           );
         })}
         <p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 px-3 py-2 text-xs text-slate-500">
-          <span className="flex items-center gap-1.5"><i className="inline-block rounded-full bg-accent px-1.5 font-bold text-brand-900 not-italic">↗</i>Primer casillero del día: sale</span>
-          <span className="flex items-center gap-1.5"><i className="inline-block rounded-full border border-slate-300 bg-white px-1.5 font-bold text-brand-900 not-italic">↙</i>Segundo casillero: ingresa</span>
+          <span className="flex items-center gap-1.5"><i className="inline-block rounded-full bg-accent px-1.5 font-bold text-brand-900 not-italic">↗</i>Ingresa: segundo casillero del día</span>
+          <span className="flex items-center gap-1.5"><i className="inline-block rounded-full border border-slate-300 bg-white px-1.5 font-bold text-brand-900 not-italic">↙</i>Termina: primer casillero del día</span>
           <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-8 rounded-full bg-brand-500" />El viaje completo</span>
         </p>
       </section>
@@ -79,14 +79,14 @@ export function MonthGrid({ start, today, trips, isAdmin }: { start: string; tod
       {trips.length === 0 ? (
         <p className="card text-center text-sm text-slate-600">No hay salidas en este mes. {isAdmin ? "Cargá una y aparece acá sola." : "Cuando un socio cargue una, aparece acá."}</p>
       ) : (
-        <section className="card !py-2" aria-label="Salidas e ingresos del mes">
-          <h3 className="py-1 text-sm font-bold">Salidas e ingresos del mes</h3>
+        <section className="card !py-2" aria-label="Ingresos y finales del mes">
+          <h3 className="py-1 text-sm font-bold">Ingresos y finales del mes</h3>
           <ul className="divide-y divide-slate-100">
             {moves.map(({ day, out, t, time }) => (
               <li key={`${t.id}-${out}`}>
                 <Link href={`/panel/salidas/${t.id}`} className="flex items-center gap-3 py-2 text-sm hover:text-brand-600">
                   <span className="w-10 shrink-0 text-center text-lg font-bold tabular-nums">{day.slice(8)}</span>
-                  <span className={`w-20 shrink-0 rounded-full px-2 py-1 text-center text-xs font-bold ${out ? "bg-accent text-brand-900" : "bg-brand-900 text-white"}`}>{out ? "↗ Sale" : "↙ Ingresa"}</span>
+                  <span className={`w-20 shrink-0 rounded-full px-2 py-1 text-center text-xs font-bold ${out ? "bg-accent text-brand-900" : "bg-brand-900 text-white"}`}>{out ? "↗ Ingresa" : "↙ Termina"}</span>
                   <span className="min-w-0 flex-1"><strong className="block truncate">{t.label}</strong><span className="block truncate text-xs text-slate-500">{t.occupied}/{t.capacity} pasajeros · {tripStatus[t.status]}</span></span>
                   <span className="shrink-0 text-xs font-semibold tabular-nums">{time ? `${time} h` : "sin horario"}</span>
                 </Link>

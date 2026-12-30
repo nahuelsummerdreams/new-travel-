@@ -64,21 +64,29 @@ export function label(view: View, iso: string) {
   return `${format(start, { day: "numeric", month: "short" })} – ${format(end, { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
-/** Reparte los viajes en renglones para que no se pisen. Un viaje que sale el día que otro vuelve va en otro renglón. */
+/** Reparte los viajes en renglones para que no se pisen. Cada día tiene dos mitades: un viaje termina
+ *  en la primera y el siguiente ingresa en la segunda, así que pueden compartir renglón. */
 export function lanes<T extends { departure_date: string; return_date: string }>(trips: T[]): { trip: T; lane: number }[] {
-  const ends: string[] = [];
+  const ends: { day: string; full: boolean }[] = [];
   return [...trips].sort((a, b) => a.departure_date.localeCompare(b.departure_date)).map((trip) => {
-    let lane = ends.findIndex((end) => end < trip.departure_date);
+    const full = trip.departure_date === trip.return_date; // ida y vuelta en el día: ocupa el día entero
+    let lane = ends.findIndex((e) => e.day < trip.departure_date || (e.day === trip.departure_date && !e.full && !full));
     if (lane === -1) lane = ends.length;
-    ends[lane] = trip.return_date;
+    ends[lane] = { day: trip.return_date, full };
     return { trip, lane };
   });
 }
 
-/** Parte de un viaje que cae en una semana, en medios días: columna 1 a 14. */
+/** Parte de un viaje que cae en una semana, en medios días (columnas 1 a 14):
+ *  ingresa en la segunda mitad del primer día y termina en la primera mitad del último. */
 export function weekSegment(weekStartDay: string, departure: string, ret: string) {
   const offset = (d: string) => Math.round((Date.parse(d) - Date.parse(weekStartDay)) / 86_400_000);
   const from = offset(departure), to = offset(ret);
   if (to < 0 || from > 6) return null;
-  return { colStart: Math.max(0, from) * 2 + 1, colEnd: Math.min(6, to) * 2 + 3, starts: from >= 0, ends: to <= 6 };
+  const full = departure === ret;
+  return {
+    colStart: from < 0 ? 1 : from * 2 + (full ? 1 : 2),
+    colEnd: to > 6 ? 15 : to * 2 + (full ? 3 : 2),
+    starts: from >= 0, ends: to <= 6,
+  };
 }
