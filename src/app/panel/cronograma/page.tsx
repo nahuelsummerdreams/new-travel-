@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Cronograma" };
 
 type Trip = {
-  id: string; name: string; departure_date: string; return_date: string; status: TripStatus; capacity: number;
+  id: string; name: string; departure_date: string; return_date: string; status: TripStatus; capacity: number; departure_time: string | null; return_time: string | null;
   hotel: string | null; transport: string | null; packages: { destinations: { name: string } };
 };
 
@@ -27,7 +27,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
 
   const supabase = await createClient();
   const result = await supabase.from("trips")
-    .select("id, name, departure_date, return_date, status, capacity, hotel, transport, packages!inner(destinations(name))")
+    .select("id, name, departure_date, return_date, status, capacity, departure_time, return_time, hotel, transport, packages!inner(destinations(name))")
     .lte("departure_date", end).gte("return_date", start).neq("status", "cancelled").order("departure_date").limit(200)
     .returns<Trip[]>();
   if (result.error) throw new Error("No se pudo leer el cronograma.");
@@ -71,10 +71,10 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
   <MonthSchedule start={start} end={end} today={today} isAdmin={profile.role === "admin"} activities={itinerary?.data ?? []}
           trips={trips.map((t) => ({ ...t, label: t.packages.destinations.name, occupied: occupied.get(t.id) ?? 0 }))} />
       ) : (
-        <MonthGrid start={start} today={today} trips={trips.map((t) => ({ ...t, label: t.packages.destinations.name, occupied: occupied.get(t.id) ?? 0 }))} />
+        <MonthGrid start={start} today={today} isAdmin={profile.role === "admin"} trips={trips.map((t) => ({ ...t, label: t.packages.destinations.name, occupied: occupied.get(t.id) ?? 0 }))} />
       )}
 
-      {trips.length > 0 && (
+      {view === "linea" && trips.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Salidas del mes">
           {trips.map((t) => (
             <li key={t.id}>

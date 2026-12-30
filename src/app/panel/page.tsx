@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AlertList, Kpi, WeekChart } from "@/components/dashboard";
 import { Greeting } from "@/components/greeting";
 import { QuickActions } from "@/components/quick-actions";
-import { MonthSchedule } from "@/components/month-schedule";
+import { MonthGrid } from "@/components/month-grid";
 import { GrowthChart } from "@/components/growth-chart";
 import { actionLabel, tableLabel } from "@/lib/audit";
 import { requireProfile } from "@/lib/auth";
@@ -23,7 +23,7 @@ type Stats = {
 type Cash = { currency: Currency; inflow: string; outflow: string }[];
 type Activity = { id: string; action: keyof typeof actionLabel; table_name: string; user_id: string | null; created_at: string };
 type Alert = { kind: string; title: string; detail: string; href: string };
-type Trip = { id: string; name: string; departure_date: string; return_date: string; capacity: number; status: TripStatus; packages: { destinations: { name: string } } };
+type Trip = { id: string; name: string; departure_date: string; return_date: string; capacity: number; status: TripStatus; departure_time: string | null; return_time: string | null; packages: { destinations: { name: string } } };
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   const profile = await requireProfile();
@@ -44,7 +44,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const [stats, trips, alerts, late, week, itinerary, activity, team, growth, cashNow, cashPrev] = await Promise.all([
     supabase.rpc("dashboard_stats"),
     // Incluye los grupos que están viajando: se filtra por regreso.
-    supabase.from("trips").select("id, name, departure_date, return_date, capacity, status, packages!inner(destinations(name))")
+    supabase.from("trips").select("id, name, departure_date, return_date, capacity, status, departure_time, return_time, packages!inner(destinations(name))")
       .lte("departure_date", shownEnd).gte("return_date", shown).neq("status", "cancelled").order("departure_date").limit(200).returns<Trip[]>(),
     supabase.rpc("alerts"),
     supabase.from("installment_status").select("reservation_id, reservation_number, due_date").eq("paid", false).lt("due_date", today).neq("reservation_status", "cancelled").limit(50),
@@ -119,8 +119,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       <QuickActions isAdmin={isAdmin} />
 
-      <section data-tour="indicadores" aria-label="Indicadores" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{kpis}</section>
-
       <div data-tour="cronograma" className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">Cronograma de {label("mes", shown)}</h2>
@@ -130,9 +128,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <Link className="ml-2 text-sm font-semibold text-brand-600 hover:underline" href={`/panel/cronograma?mes=${shown.slice(0, 7)}`}>Ver completo</Link>
           </nav>
         </div>
-        <MonthSchedule start={shown} end={shownEnd} today={today} isAdmin={isAdmin}
+        <MonthGrid start={shown} today={today} isAdmin={isAdmin}
           trips={list.map((t) => ({ ...t, label: t.packages.destinations.name, occupied: occupied.get(t.id) ?? 0 }))} />
       </div>
+
+      <section data-tour="indicadores" aria-label="Indicadores" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{kpis}</section>
+
 
       {growth && <div data-tour="crecimiento"><GrowthChart series={growth.data as Month[]} /></div>}
 

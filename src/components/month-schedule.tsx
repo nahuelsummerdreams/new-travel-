@@ -4,7 +4,7 @@ import { tripStatus, type TripStatus } from "@/lib/catalog";
 import { bar } from "@/lib/dashboard";
 import { formatDate } from "@/lib/format";
 
-export type ScheduleTrip = { id: string; label: string; name: string; departure_date: string; return_date: string; status: TripStatus; capacity: number; occupied: number };
+export type ScheduleTrip = { id: string; label: string; name: string; departure_date: string; return_date: string; status: TripStatus; capacity: number; occupied: number; departure_time?: string | null; return_time?: string | null };
 
 export const statusColor: Record<TripStatus, string> = {
   draft: "bg-slate-300 text-slate-800", preparing: "bg-warn text-brand-900", confirmed: "bg-brand-500 text-white",

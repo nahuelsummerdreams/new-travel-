@@ -37,8 +37,8 @@ begin
     dep := today + plan.off;
     select reference_price + plan.n * 6000 into price from public.packages where id = md5('pack' || plan.pack)::uuid;
     st := case when dep + 7 < today then 'finished' when dep <= today then 'in_progress' when dep <= today + 20 then 'confirmed' else 'preparing' end;
-    insert into public.trips (id, organization_id, package_id, name, departure_date, return_date, departure_time, meeting_point, transport, hotel, capacity, price_per_passenger, status, coordinator)
-    select trip, org, id, name, dep, dep + 7, '21:00', 'Terminal (demo)', 'Micro semicama', hotel, 40, price, st, 'Martín (demo)' from public.packages where id = md5('pack' || plan.pack)::uuid;
+    insert into public.trips (id, organization_id, package_id, name, departure_date, return_date, departure_time, return_time, meeting_point, transport, hotel, capacity, price_per_passenger, status, coordinator)
+    select trip, org, id, name, dep, dep + 7, '21:00', '08:00', 'Terminal (demo)', 'Micro semicama', hotel, 40, price, st, 'Martín (demo)' from public.packages where id = md5('pack' || plan.pack)::uuid;
     if dep + 7 >= today then
       insert into public.trip_itinerary (organization_id, trip_id, activity_date, activity_time, title, location)
       select org, trip, dep + d, h::time, title, place from (values (0,'21:00','Salida del micro','Terminal'),(1,'18:00','Llegada y check-in','Hotel'),(3,'10:00','Paseo opcional','Punto de encuentro'),(6,null,'Día libre',null)) a(d, h, title, place);
