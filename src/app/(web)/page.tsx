@@ -11,6 +11,11 @@ import { Examples, Faq, Services, Steps, TripSearch, Worries } from "@/component
 import { getPackages, getSite, getTrips } from "@/lib/public-data";
 import { searchOptions } from "@/lib/search-options";
 
+const groupFlyers = [
+  { match: "costa-atlantica", title: "Costa Atlántica", text: "Tres playas para elegir: San Clemente, Santa Teresita o Mar de Ajó. Viajes de 4 o 5 días con hotel, desayuno y bus semi cama, todas las semanas de enero y febrero." },
+  { match: "bombinhas-camboriu", title: "Bombinhas y Camboriú", text: "Dos formas de vivir Brasil: Bombinhas para desconectar entre playas transparentes, Camboriú para sumar ciudad y movimiento. Salidas de enero a marzo." },
+];
+
 export default async function Home() {
   const [site, packages, trips] = await Promise.all([getSite(), getPackages(), getTrips()]);
   const featured = packages.filter((p) => p.featured);
@@ -38,13 +43,21 @@ export default async function Home() {
       {flyers.length > 0 && (
         <Section title="Verano 2027" intro="Las salidas de la temporada. Deslizá y tocá la que te guste.">
           <ul aria-label="Promociones" className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4">
-            {flyers.map(([src, p]) => (
-              <li key={src} className="w-[78vw] max-w-sm shrink-0 snap-start">
-                <Link href={src.includes("costa-atlantica") || src.includes("bombinhas") ? "/paquetes" : `/paquetes/${p.id}`} className="block overflow-hidden rounded-3xl shadow-lg transition hover:-translate-y-1 hover:shadow-2xl">
-                  <Photo path={src} alt={`Promoción ${p.destination}`} className="aspect-square w-full" />
-                </Link>
-              </li>
-            ))}
+            {flyers.map(([src, p]) => {
+              // Los flyers que reúnen varios destinos llevan su propio texto y van a la lista de paquetes.
+              const group = groupFlyers.find((g) => src.includes(g.match));
+              const href = group ? "/paquetes" : `/paquetes/${p.id}`;
+              return (
+                <li key={src} className="flex w-[78vw] max-w-sm shrink-0 snap-start flex-col overflow-hidden rounded-3xl bg-white shadow-lg ring-1 ring-black/5">
+                  <Link href={href} className="block"><Photo path={src} alt={`Promoción ${group?.title ?? p.destination}`} className="aspect-square w-full" /></Link>
+                  <div className="flex flex-1 flex-col gap-2 p-5">
+                    <h3 className="text-xl font-bold">{group?.title ?? p.destination}</h3>
+                    <p className="text-sm text-slate-600">{group?.text ?? p.description}</p>
+                    <Link href={href} className="mt-auto pt-1 text-sm font-semibold text-brand-600 underline">Ver fechas y detalle</Link>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </Section>
       )}

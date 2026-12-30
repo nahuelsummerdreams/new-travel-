@@ -54,7 +54,7 @@ export function PackageCard({ p, next, number, big = false }: { p: PublicPackage
         </Link>
       )}
       <div className={`flex flex-col gap-3 p-5 text-sm ${big ? "" : "flex-1"}`}>
-        {destinationInfo[p.destination] && <p className="text-base text-slate-700">{destinationInfo[p.destination].short}</p>}
+        {(p.description || destinationInfo[p.destination]) && <p className="line-clamp-4 text-base text-slate-700">{p.description || destinationInfo[p.destination].short}</p>}
         {next && <p><span className="text-slate-500">Próxima salida</span> <strong>{formatDate(next.departure_date)}</strong></p>}
         {p.hotel && <p className="text-slate-600">{p.hotel}</p>}
         {p.included.length > 0 && <p className="text-slate-600">Incluye {p.included.slice(0, 3).join(", ").toLowerCase()}{p.included.length > 3 ? " y más" : ""}.</p>}

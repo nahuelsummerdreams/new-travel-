@@ -255,6 +255,22 @@ begin
     ) as v(d, days, price, label)
     where not exists (select 1 from public.trips t where t.package_id = pack and t.departure_date = v.d);
 
+  update public.packages p set description = v.d from (values
+  ('Mar del Plata · Fin de Año','El último atardecer del año, frente al mar. Salís el 31 de diciembre y arrancás el 2027 en la costa: cuatro días en el Hotel Le Mirage, con desayuno y bus semi cama. Vos elegís con quién brindar; el viaje ya está armado.'),
+  ('Mar del Plata · Verano 2027','Mañanas de playa, tarde en la rambla y la foto con los lobos marinos. Cuatro días y tres noches en el Hotel Le Mirage, con desayuno y bus semi cama. Hay salidas en enero y febrero: elegís la fecha que te quede cómoda.'),
+  ('Carlos Paz · Fin de Año','Despedí el año entre las sierras y el lago, sin cocinar ni organizar nada. Cinco días en el Hotel Palmas del Lago, con media pensión, bus semi cama y la cena y el brindis de fin de año incluidos.'),
+  ('Carlos Paz · Verano 2027','Días de río y sierras, noches para salir a pasear. Cinco días en el Hotel Palmas del Lago con media pensión: el desayuno y una comida ya están resueltos. Viajás en bus semi cama.'),
+  ('Cataratas del Iguazú','El ruido del agua se escucha antes de verla. En un mismo viaje recorrés las Cataratas del lado brasileño, las Ruinas de San Ignacio y las Minas de Wanda. Seis días con Hotel Alibertti y desayuno; podés sumar coche cama.'),
+  ('Federación · Termas','Tres días para bajar un cambio: agua termal, mate junto al lago y nada apurado. Hotel Federasol con desayuno y bus semi cama. Ideal para una escapada en pareja o en familia.'),
+  ('San Rafael · Mendoza','Montañas rojizas y agua color turquesa: la Mendoza que sorprende a quien la ve por primera vez. Cinco días en el Hotel Intis, con media pensión y bus semi cama.'),
+  ('Bombinhas · Verano 2027','Una semana larga de mar transparente y playas entre morros. Diez días en la Pousada Don Pablo, con media pensión y bus semi cama. Para quienes quieren vacaciones de verdad, sin mirar el reloj.'),
+  ('Camboriú · Verano 2027','Playa de día y ciudad encendida de noche. Ocho días en Balneário Camboriú, en hotel 3 estrellas con desayuno y bus semi cama. Salidas en enero y febrero.'),
+  ('Florianópolis · Carnaval','Carnaval en Brasil con base en Canasvieiras, de mar calmo y mucho movimiento. Ocho días en el Hotel Residencial Salinas, en bus mix o coche cama. Elegís habitación doble, triple, cuádruple o quíntuple: cuantos más comparten, menos paga cada uno.'),
+  ('San Clemente · Verano 2027','Playa amplia, muelle y ritmo tranquilo, pensado para ir con chicos. Hotel Santa Elena con desayuno y bus semi cama. Elegís 4 o 5 días, con salidas todas las semanas.'),
+  ('Santa Teresita · Verano 2027','El clásico de la costa: playa, muelle y centro a pocas cuadras para caminar de noche. Hotel Gran Alfonzo con desayuno y bus semi cama, en viajes de 4 o 5 días.'),
+  ('Mar de Ajó · Verano 2027','Para descansar en serio: playas extensas, caminatas largas y tardes de muelle. Hotel Gran Bacu con desayuno y bus semi cama, en viajes de 4 o 5 días.')) as v(n,d), public.organizations o
+  where o.id = p.organization_id and o.id = org and p.name = v.n;
+
   insert into public.website_content (organization_id, key, content) values (org, 'site', jsonb_build_object('address', 'Arieta 3454, Oficina 6 - San Justo'))
     on conflict (organization_id, key) do update set content = public.website_content.content || excluded.content;
 end $$;
