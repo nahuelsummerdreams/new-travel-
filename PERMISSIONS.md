@@ -16,6 +16,7 @@ Sin perfil activo no se ve ni se modifica nada. Nadie puede cambiar su propio ro
 | Inscribir un pasajero con su habitación; armar plan de cuotas | ✓ | ✓ | |
 | Crear, editar o reorganizar habitaciones; eliminar documentos | ✓ | | |
 | Caja: ver y registrar movimientos | ✓ | | |
+| Consulta rápida; anotar y seguir interesados; ver sus propios cobros del día | ✓ | ✓ | |
 | Totales financieros del panel | ✓ | | |
 | Usuarios, configuración, auditoría | ✓ | | |
 | Ver paquetes y salidas publicados | ✓ | ✓ | ✓ |

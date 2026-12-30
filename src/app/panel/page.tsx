@@ -31,6 +31,8 @@ export default async function Dashboard() {
   const versus = label("mes", prevStart).split(" ")[0];
   const weekStart = addDays(today, -6);
 
+  const follow = await supabase.from("leads").select("name, interest").eq("status", "open").lte("follow_up_on", today).order("follow_up_on").limit(20);
+  if (follow.error) throw new Error("No se pudo cargar el dashboard.");
   const [stats, trips, alerts, late, week, itinerary, activity, team, growth, cashNow, cashPrev] = await Promise.all([
     supabase.rpc("dashboard_stats"),
     // Incluye los grupos que están viajando: se filtra por regreso.
@@ -60,6 +62,7 @@ export default async function Dashboard() {
   const occupied = new Map(seats?.data?.map((o) => [o.trip_id, o.occupied]));
   const names = new Map(team?.data?.map((p) => [p.id, p.full_name]));
   const allAlerts: Alert[] = [
+    ...follow.data.map((l) => ({ kind: "seguimiento", title: `Escribirle a ${l.name}`, detail: (l.interest as string | null) ?? "Interesado sin viaje anotado", href: "/panel/interesados" })),
     ...(late.data ?? []).map((c) => ({ kind: "cuota", title: `Cuota vencida: reserva N.º ${c.reservation_number}`, detail: `Venció ${formatDate(c.due_date)}`, href: `/panel/reservas/${c.reservation_id}` })),
     ...(alerts.data as Alert[]),
   ];

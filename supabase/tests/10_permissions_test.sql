@@ -156,9 +156,17 @@ select t.denied($q$select enroll_passengers('30000000-0000-0000-0000-00000000000
 select t.ok((select count(*) from reservations where trip_id='30000000-0000-0000-0000-000000000002')=2,'si la habitación falla, no queda una reserva a medias');
 select t.denied($q$insert into rooms (organization_id,trip_id,room_number,capacity) values (private.current_org(),'30000000-0000-0000-0000-000000000002','X',2)$q$,'recepción no crea habitaciones sueltas');
 
+-- Interesados
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into leads (organization_id,name,phone) values (private.current_org(),'Marta','11 4444');
+update leads set status='won' where name='Marta';
+select t.ok((select status='won' and created_by='00000000-0000-0000-0000-00000000000b' from leads where name='Marta'),'recepción anota y actualiza interesados');
+select t.denied($q$delete from leads$q$,'nadie borra interesados desde el panel');
+select t.denied($q$update leads set organization_id = gen_random_uuid()$q$,'no se mueve un interesado a otra agencia');
+
 -- Otra agencia
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
-select t.ok((select count(*) from passengers)+(select count(*) from trips)+(select count(*) from payments)=0,'aislamiento entre agencias');
+select t.ok((select count(*) from passengers)+(select count(*) from trips)+(select count(*) from payments)+(select count(*) from leads)=0,'aislamiento entre agencias');
 select t.denied(format('select register_payment(%L, 1, ''cash'')', :'rid'),'otra agencia no cobra reservas ajenas');
 select t.denied($q$insert into packages (organization_id,destination_id,name) values (private.current_org(),'10000000-0000-0000-0000-000000000001','x')$q$,'no se referencian datos de otra agencia');
 
