@@ -33,3 +33,11 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+/** Cierra la sesión actual y abre el ingreso del otro panel. */
+export async function switchPanel(data: FormData) {
+  const panel = data.get("panel") === "socio" ? "socio" : "recepcion";
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect(`/login?panel=${panel}`);
+}

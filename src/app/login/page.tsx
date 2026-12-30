@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { DeveloperCredit } from "@/components/developer-credit";
 import { getSession } from "@/lib/auth";
-import { roleLabel } from "@/lib/roles";
 import { signOut } from "./actions";
 import { LoginForm } from "./login-form";
+import { OpenDoors } from "./open-doors";
 
 export const metadata: Metadata = { title: "Ingresar" };
 
@@ -31,11 +30,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <h2 className="text-center text-2xl font-bold tracking-tight">Entrá a tu panel</h2>
 
           {profile?.active ? (
-            <div className="pop mt-6 space-y-3">
-              <Link href="/panel" className="btn w-full !rounded-xl !py-4 !text-base shadow-lg shadow-brand-900/20">Continuar como {profile.full_name}</Link>
-              <p className="text-center text-sm text-slate-500">Sesión abierta en este dispositivo · {roleLabel[profile.role]}</p>
-              <form action={signOut} className="text-center"><button className="text-sm font-semibold text-brand-600 hover:underline">Usar otra cuenta</button></form>
-            </div>
+            <OpenDoors role={profile.role} name={profile.full_name} />
           ) : session ? (
             <div className="mt-6 space-y-4">
               <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
