@@ -22,7 +22,7 @@ const webSteps: Step[] = [
   { target: "w-armar", title: "Armá tu viaje", text: "Elegí destino, cuántos son y cuándo. Nos llega todo armado por WhatsApp." },
   { target: "w-destinos", title: "Destinos", text: "Tocá el corazón para guardar los que te gusten y consultarlos juntos." },
   { target: "w-antes", title: "Antes de viajar", text: "Documentos a tener en cuenta y una lista para armar la valija." },
-  { target: "w-whatsapp", title: "Hablá con nosotros", text: "Cuando quieras, escribinos directo desde este botón." },
+  { target: "w-whatsapp", title: "Contactanos", text: "Tocá Quiero contactarme: tres datos y te respondemos por WhatsApp." },
   { target: "w-asistente", title: "Tu asistente", text: "Si tenés dudas, tocá acá. También podés repetir este recorrido." },
 ];
 

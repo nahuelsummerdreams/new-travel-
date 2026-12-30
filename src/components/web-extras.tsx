@@ -28,7 +28,7 @@ export function FavoritesBar({ number }: { number: string | null }) {
   const list = useFavorites();
   if (!list.length || !number) return null;
   return (
-    <div role="status" className="slide-in fixed bottom-4 left-3 z-30 flex max-w-[calc(100vw-10rem)] items-center gap-2 rounded-full bg-white py-1.5 pr-2 pl-4 text-sm shadow-2xl ring-1 ring-black/10">
+    <div role="status" className="slide-in fixed bottom-4 left-3 z-30 flex max-w-[calc(100vw-15rem)] sm:max-w-none items-center gap-2 rounded-full bg-white py-1.5 pr-2 pl-4 text-sm shadow-2xl ring-1 ring-black/10">
       <Heart size={16} aria-hidden className="shrink-0 fill-red-600 text-red-600" />
       <a className="min-w-0 truncate font-bold text-brand-900 underline" target="_blank" rel="noopener"
         href={whatsappLink(number, `Hola New Travel, me interesan estos viajes: ${list.join(", ")}. ¿Me pasan información?`)}>Mis favoritos ({list.length})</a>

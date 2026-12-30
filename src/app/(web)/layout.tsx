@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Assistant } from "@/components/assistant";
+import { ContactButton } from "@/components/contact-button";
 import { DeveloperCredit } from "@/components/developer-credit";
 import { WhatsAppButton, priceNote } from "@/components/web";
 import { WebNav } from "@/components/web-nav";
 import { Tour } from "@/components/tour";
 import { FavoritesBar, ScrollHelpers } from "@/components/web-extras";
-import { getSite } from "@/lib/public-data";
+import { getPackages, getSite } from "@/lib/public-data";
 
 // Publicar o despublicar desde el panel se ve al instante: no se guarda en caché.
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 
 
 export default async function WebLayout({ children }: { children: React.ReactNode }) {
-  const site = await getSite();
+  const [site, packages] = await Promise.all([getSite(), getPackages()]);
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-20 border-b border-black/5 bg-white/90 backdrop-blur">
@@ -43,9 +44,7 @@ export default async function WebLayout({ children }: { children: React.ReactNod
       <Tour area="web" />
       <ScrollHelpers />
       <FavoritesBar number={site.whatsapp} />
-      {site.whatsapp && (
-        <span data-tour="w-whatsapp" className="fixed right-4 bottom-4 z-30"><WhatsAppButton number={site.whatsapp} message="Hola New Travel, quiero consultar por un viaje." label="WhatsApp" className="shadow-xl" /></span>
-      )}
+      {site.whatsapp && <ContactButton number={site.whatsapp} destinations={[...new Set(packages.map((p) => p.destination))].sort((a, b) => a.localeCompare(b, "es"))} />}
     </div>
   );
 }
