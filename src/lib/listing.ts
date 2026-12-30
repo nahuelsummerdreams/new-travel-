@@ -40,7 +40,7 @@ const col = {
 /** Los listados para proveedores (habitaciones, transporte) llevan solo lo necesario: sin teléfonos ni dinero. */
 export const columns: Record<Format, Column[]> = {
   general: [col.n, col.last, col.first, col.dni, col.birth, col.phone, col.hotel, col.room, col.status, col.docs],
-  pasajeros: [col.n, col.last, col.first, col.dni, { header: "Fecha de nacimiento", width: 20, value: (r: ListRow) => shortDate(r.birth_date) }],
+  pasajeros: [col.n, col.last, col.first, col.dni, { header: "Fecha de nacimiento", width: 20, value: (r: ListRow) => shortDate(r.birth_date) }, { header: "¿Subió? (Sí / No)", width: 18, value: () => "" }],
   habitaciones: [col.room, col.last, col.first, col.dni, col.birth],
   transporte: [col.n, col.last, col.first, col.dni, col.birth],
   documentacion: [col.n, col.last, col.first, col.dni, col.phone, col.docs],

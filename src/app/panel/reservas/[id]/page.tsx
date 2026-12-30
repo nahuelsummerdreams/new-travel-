@@ -25,7 +25,7 @@ type Reservation = {
 };
 
 export default async function ReservationPage({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ alta?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ alta?: string; sena?: string }>;
 }) {
   const profile = await requireProfile();
   const isAdmin = profile.role === "admin";
@@ -53,7 +53,8 @@ export default async function ReservationPage({ params, searchParams }: {
   const names = new Map(team?.data?.map((u) => [u.id, u.full_name]));
   const cancelled = r.status === "cancelled";
   const owes = Number(balance.data.balance) > 0 && !cancelled;
-  const created = (await searchParams).alta === "1";
+  const query = await searchParams;
+  const created = query.alta === "1", depositFailed = query.sena === "error";
   const today = todayInArgentina();
   const people = r.reservation_passengers.map((x) => x.passengers);
   const holder = people.find((p) => p.id === r.holder_passenger_id);
@@ -93,7 +94,8 @@ export default async function ReservationPage({ params, searchParams }: {
         </p>
         <p className="mt-2"><Badge tone={cancelled ? "red" : r.status === "confirmed" ? "green" : "slate"}>{reservationStatus[r.status]}</Badge></p>
       </header>
-      {created && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">Reserva creada. Registrá la seña más abajo.</p>}
+      {created && !depositFailed && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">Reserva creada. Registrá la seña más abajo.</p>}
+      {depositFailed && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">La reserva se creó, pero la seña no se registró (¿supera el total?). Cargala abajo en Pagos.</p>}
 
       <dl className="grid gap-4 sm:grid-cols-3">
         {[["Precio acordado", r.total_price], ["Abonado", balance.data.paid], ["Saldo pendiente", cancelled ? 0 : balance.data.balance]].map(([k, v]) => (

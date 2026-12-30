@@ -6,7 +6,8 @@ import { NewPassengers } from "@/components/new-passengers";
 import { PassengerPicker } from "@/components/passenger-picker";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { formatDate, formatMoney, type Currency } from "@/lib/format";
-import { listPrice } from "@/lib/reservations";
+import { parseAmount } from "@/lib/catalog";
+import { listPrice, paymentMethod } from "@/lib/reservations";
 
 export type OpenTrip = { id: string; name: string; departure_date: string; price_per_passenger: string; currency: Currency; available: number; fares: { label: string; price: number }[] };
 
@@ -18,6 +19,7 @@ export function ReservationForm({ trips, initialTrip, initialPassengers, isAdmin
   const [rows, setRows] = useState<number[]>(initialPassengers.length ? [] : [1]);
   const [typed, setTyped] = useState(0);
   const [chosen, setChosen] = useState("");
+  const [deposit, setDeposit] = useState("");
   const count = existing + typed;
   const trip = trips.find((t) => t.id === tripId);
   const fare = trip?.fares.find((f) => String(f.price) === chosen) ?? trip?.fares[0];
@@ -56,6 +58,17 @@ export function ReservationForm({ trips, initialTrip, initialPassengers, isAdmin
         <p className="rounded-lg bg-brand-50 p-3 text-sm">Precio de lista: <strong>{formatMoney(listPrice(unit, count), trip.currency)}</strong>
           <span className="text-slate-600"> ({count} × {formatMoney(unit, trip.currency)})</span></p>
       )}
+      <fieldset className="grid gap-3 rounded-2xl border-2 border-brand-100 p-4 sm:grid-cols-2">
+        <legend className="px-1 font-bold">Seña</legend>
+        <div><label className="label" htmlFor="deposit">¿Cuánto deja? (opcional)</label>
+          <input className="input" id="deposit" name="deposit" inputMode="decimal" value={deposit} onChange={(e) => setDeposit(e.target.value)} /></div>
+        <div><label className="label" htmlFor="method">Medio de pago</label>
+          <select className="input" id="method" name="method" defaultValue="cash">{Object.entries(paymentMethod).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+        {trip && count > 0 && Number(parseAmount(deposit) ?? 0) > 0 && (
+          <p role="status" className="sm:col-span-2">Saldo que queda: <strong>{formatMoney(Math.max(0, Number(listPrice(unit, count)) - Number(parseAmount(deposit) ?? 0)), trip.currency)}</strong></p>
+        )}
+        <p className="text-xs text-slate-500 sm:col-span-2">Si cargás la seña, al guardar se abre el recibo para enviárselo.</p>
+      </fieldset>
       {isAdmin && (
         <div><label className="label" htmlFor="total_price">Precio acordado (solo si difiere del de lista)</label>
           <input className="input" id="total_price" name="total_price" inputMode="decimal" /></div>

@@ -58,6 +58,11 @@ export async function createReservation(_: FormState, data: FormData): Promise<F
   const total = amountOrNull(raw);
   if (raw && total === null) return { error: "Precio acordado inválido." };
 
+  // La seña se valida antes de crear nada, para no dejar una reserva a medias por un importe mal escrito.
+  const rawDeposit = String(data.get("deposit") ?? "").trim();
+  const deposit = amountOrNull(rawDeposit);
+  const method = z.enum(["cash", "transfer", "card", "other"]).safeParse(data.get("method") ?? "cash");
+  if (rawDeposit && (deposit === null || Number(deposit) <= 0 || !method.success)) return { error: "Revisá el importe de la seña." };
   // Tarifa elegida (si la salida tiene varias). La base de datos verifica que sea una de la lista.
   const fare = Number(data.get("fare") ?? 0);
   const supabase = await createClient();
@@ -67,6 +72,12 @@ export async function createReservation(_: FormState, data: FormData): Promise<F
     : await supabase.rpc("create_reservation", { ...common, p_passenger_ids: parsed.data.passengers, p_holder_id: parsed.data.holder });
   if (error) return { error: dbMessage(error, "No se pudo crear la reserva.") };
   revalidatePath("/panel", "layout");
+  if (deposit && method.success) {
+    const paid = await supabase.rpc("register_payment", { p_reservation_id: id, p_amount: deposit, p_method: method.data, p_kind: "deposit", p_paid_on: null, p_notes: null });
+    // La reserva ya existe: si la seña falla se avisa en su pantalla, no se vuelve a crear.
+    if (paid.error) redirect(`/panel/reservas/${id}?alta=1&sena=error`);
+    redirect(`/panel/reservas/${id}/recibo/${paid.data}?alta=1`);
+  }
   redirect(`/panel/reservas/${id}?alta=1`);
 }
 
