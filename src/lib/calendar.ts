@@ -63,3 +63,22 @@ export function label(view: View, iso: string) {
   const { start, end } = range("semana", iso);
   return `${format(start, { day: "numeric", month: "short" })} – ${format(end, { day: "numeric", month: "short", year: "numeric" })}`;
 }
+
+/** Reparte los viajes en renglones para que no se pisen. Un viaje que sale el día que otro vuelve va en otro renglón. */
+export function lanes<T extends { departure_date: string; return_date: string }>(trips: T[]): { trip: T; lane: number }[] {
+  const ends: string[] = [];
+  return [...trips].sort((a, b) => a.departure_date.localeCompare(b.departure_date)).map((trip) => {
+    let lane = ends.findIndex((end) => end < trip.departure_date);
+    if (lane === -1) lane = ends.length;
+    ends[lane] = trip.return_date;
+    return { trip, lane };
+  });
+}
+
+/** Parte de un viaje que cae en una semana, en medios días: columna 1 a 14. */
+export function weekSegment(weekStartDay: string, departure: string, ret: string) {
+  const offset = (d: string) => Math.round((Date.parse(d) - Date.parse(weekStartDay)) / 86_400_000);
+  const from = offset(departure), to = offset(ret);
+  if (to < 0 || from > 6) return null;
+  return { colStart: Math.max(0, from) * 2 + 1, colEnd: Math.min(6, to) * 2 + 3, starts: from >= 0, ends: to <= 6 };
+}

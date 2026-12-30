@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { days, range } from "@/lib/calendar";
+import { days, lanes, range, weekSegment } from "@/lib/calendar";
 import { tripStatus } from "@/lib/catalog";
 import { formatDate } from "@/lib/format";
 import { statusColor, type ScheduleTrip } from "@/components/month-schedule";
@@ -15,23 +15,10 @@ export function MonthGrid({ start, today, trips, isAdmin }: { start: string; tod
     ...trips.filter((t) => t.return_date === day).map((t) => ({ day, out: false, t, time: hour(t.return_time) })),
   ]);
 
-  const slot = (day: string, out: boolean) => {
-    const list = trips.filter((t) => (out ? t.departure_date : t.return_date) === day);
-    return (
-      <div className={`min-h-6 space-y-0.5 rounded-md sm:min-h-8 ${list.length ? "" : "border border-dashed border-slate-200"}`} data-slot={out ? "sale" : "ingresa"}>
-        {list.map((t) => {
-          const time = hour(out ? t.departure_time : t.return_time);
-          return (
-            <Link key={t.id} href={`/panel/salidas/${t.id}`} aria-label={`${out ? "Sale" : "Ingresa"} ${t.label}, ${formatDate(day)}`}
-              title={`${out ? "Sale" : "Ingresa"}: ${t.name}${time ? ` a las ${time}` : ""}`}
-              className={`block truncate rounded-md px-0.5 text-[10px] leading-5 font-bold transition hover:brightness-110 sm:px-1.5 sm:text-[11px] sm:leading-4 sm:py-1 ${out ? "bg-accent text-brand-900" : "bg-brand-900 text-white"}`}>
-              <span aria-hidden>{out ? "↗" : "↙"}</span> <span className="sm:hidden">{t.label.slice(0, 3)}</span><span className="max-sm:hidden">{t.label}{time && <span className="block font-medium opacity-80">{out ? "Sale" : "Ingresa"} {time}</span>}</span>
-            </Link>
-          );
-        })}
-      </div>
-    );
-  };
+  const all = days(grid.start, grid.end);
+  const weeks = Array.from({ length: all.length / 7 }, (_, i) => all.slice(i * 7, i * 7 + 7));
+  const placed = lanes(trips);
+  const short = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
 
   return (
     <div className="space-y-3">
@@ -39,25 +26,53 @@ export function MonthGrid({ start, today, trips, isAdmin }: { start: string; tod
         <div className="grid grid-cols-7 bg-brand-900 text-center text-xs font-bold text-white">
           {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d) => <div key={d} className="py-2">{d}</div>)}
         </div>
-        <div className="grid grid-cols-7 gap-px bg-slate-200">
-          {days(grid.start, grid.end).map((day) => {
-            const inMonth = day.startsWith(month);
-            const travelling = inMonth ? trips.filter((t) => day > t.departure_date && day < t.return_date) : [];
-            return (
-              <div key={day} data-day={day} className={`flex min-w-0 flex-col gap-0.5 p-0.5 sm:p-1.5 ${inMonth ? "bg-white" : "bg-slate-50 text-slate-300"}`}>
-                <div className="flex items-center justify-between gap-1">
-                  <span className={`inline-grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${day === today ? "bg-accent text-brand-900" : ""}`}>{Number(day.slice(8))}</span>
-                  <span className="flex min-w-0 gap-0.5">{travelling.map((t) => <i key={t.id} title={`En viaje: ${t.name}`} className={`block size-1.5 rounded-full ${statusColor[t.status].split(" ")[0]}`} />)}</span>
-                </div>
-                {inMonth && <>{slot(day, true)}{slot(day, false)}</>}
+        {weeks.map((week) => {
+          const here = placed.flatMap(({ trip, lane }) => {
+            const seg = weekSegment(week[0], trip.departure_date, trip.return_date);
+            return seg ? [{ trip, lane, seg }] : [];
+          });
+          // Renglones de esta semana, sin huecos entre medio.
+          const used = [...new Set(here.map((h) => h.lane))].sort((a, b) => a - b);
+          return (
+            <div key={week[0]} className="relative border-t border-slate-200">
+              {/* Fondo: cada día con sus dos casilleros. */}
+              <div aria-hidden className="absolute inset-0 grid grid-cols-7">
+                {week.map((day) => (
+                  <div key={day} className={`grid grid-cols-2 border-l border-slate-200 first:border-l-0 ${day.startsWith(month) ? "" : "bg-slate-50"}`}>
+                    <span /><span className="border-l border-dashed border-slate-200" />
+                  </div>
+                ))}
               </div>
-            );
-          })}
-        </div>
+              <div className="relative grid grid-cols-7">
+                {week.map((day) => (
+                  <div key={day} data-day={day} className="px-1 pt-1">
+                    <span className={`inline-grid size-6 place-items-center rounded-full text-xs font-bold ${day === today ? "bg-accent text-brand-900" : day.startsWith(month) ? "bg-white" : "text-slate-300"}`}>{Number(day.slice(8))}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="relative grid min-h-14 content-start gap-1 py-1 sm:min-h-20" style={{ gridTemplateColumns: "repeat(14, minmax(0, 1fr))" }}>
+                {here.map(({ trip, lane, seg }) => {
+                  const out = hour(trip.departure_time), back = hour(trip.return_time);
+                  return (
+                    <Link key={trip.id} href={`/panel/salidas/${trip.id}`}
+                      aria-label={`${trip.label}: sale ${short(trip.departure_date)}, ingresa ${short(trip.return_date)}`}
+                      title={`${trip.name} · ${tripStatus[trip.status]}\nSale ${formatDate(trip.departure_date)} ${out}\nIngresa ${formatDate(trip.return_date)} ${back}`}
+                      className={`flex h-6 min-w-0 items-center gap-1 overflow-hidden text-[10px] font-bold shadow-sm transition hover:brightness-110 sm:h-8 sm:text-xs ${statusColor[trip.status]} ${seg.starts ? "ml-0.5 rounded-l-full" : ""} ${seg.ends ? "mr-0.5 rounded-r-full" : ""}`}
+                      style={{ gridColumn: `${seg.colStart} / ${seg.colEnd}`, gridRow: used.indexOf(lane) + 1 }}>
+                      {seg.starts && <span aria-hidden className="ml-0.5 shrink-0 rounded-full bg-accent px-1 leading-5 text-brand-900 sm:px-2">↗<span className="max-md:hidden"> Sale {out}</span></span>}
+                      <span className="min-w-0 flex-1 truncate px-0.5">{trip.label}</span>
+                      {seg.ends && <span aria-hidden className="mr-0.5 shrink-0 rounded-full bg-white px-1 leading-5 text-brand-900 sm:px-2">↙<span className="max-md:hidden"> Ingresa {back}</span></span>}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
         <p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 px-3 py-2 text-xs text-slate-500">
-          <span className="flex items-center gap-1.5"><i className="inline-block rounded bg-accent px-1.5 font-bold text-brand-900 not-italic">↗</i>Primer casillero: sale</span>
-          <span className="flex items-center gap-1.5"><i className="inline-block rounded bg-brand-900 px-1.5 font-bold text-white not-italic">↙</i>Segundo casillero: ingresa</span>
-          <span className="flex items-center gap-1.5"><i className="inline-block size-1.5 rounded-full bg-brand-500" />Grupo en viaje</span>
+          <span className="flex items-center gap-1.5"><i className="inline-block rounded-full bg-accent px-1.5 font-bold text-brand-900 not-italic">↗</i>Primer casillero del día: sale</span>
+          <span className="flex items-center gap-1.5"><i className="inline-block rounded-full border border-slate-300 bg-white px-1.5 font-bold text-brand-900 not-italic">↙</i>Segundo casillero: ingresa</span>
+          <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-8 rounded-full bg-brand-500" />El viaje completo</span>
         </p>
       </section>
 
